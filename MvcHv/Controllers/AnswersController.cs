@@ -20,15 +20,25 @@ public class AnswersController : Controller
 
     public IActionResult Index()
     {
+        return View(LoadAnswer());
+    }
+
+    public IActionResult SearchDemo()
+    {
+        return View(LoadAnswer());
+    }
+
+    private AnswersViewModel LoadAnswer()
+    {
         var filePath = Path.Combine(_environment.ContentRootPath, "App_Data", "answers.json");
         using var fileStream = System.IO.File.OpenRead(filePath);
         var data = JsonSerializer.Deserialize<AnswersViewModel[]>(fileStream, JsonOptions);
 
-        if (data is null)
+        if (data is null || data.Length == 0)
         {
-            throw new JsonException($"The JSON file '{filePath}' does not contain an answer object.");
+            throw new JsonException($"The JSON file '{filePath}' does not contain any answer records.");
         }
 
-        return View(data[0]);
+        return data[0];
     }
 }

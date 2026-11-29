@@ -1,0 +1,73 @@
+@model MvcHv.Models.AnswersViewModel
+@{
+    ViewData["Title"] = "Search Demo";
+}
+
+<div class="container py-4">
+    <h1 class="h3 mb-3">Search Demo</h1>
+
+    <div class="mb-4">
+        <label for="demo-search-query" class="form-label">Search query</label>
+        <input id="demo-search-query"
+               class="form-control"
+               type="text"
+               placeholder="Choose the suggested question"
+               readonly />
+    </div>
+
+    <div class="mb-4">
+        <h2 class="h5">Suggested question</h2>
+        <button id="demo-search-question"
+                class="btn btn-outline-primary rounded-pill text-start"
+                type="button"
+                data-question="@Model.Query">
+            @Model.Query
+        </button>
+    </div>
+
+    <p id="demo-search-status" role="status" aria-live="polite"></p>
+
+    <div id="demo-search-results" hidden>
+        <section class="mb-4">
+            <h2 class="h5">Answer</h2>
+            <div style="white-space: pre-line">@Model.Answer</div>
+        </section>
+
+        <section>
+            <h2 class="h5">Retrieved chunks</h2>
+            @foreach (var chunk in Model.Chunks)
+            {
+                <details class="border rounded p-3 mb-2">
+                    <summary>
+                        Rank @chunk.Rank: @chunk.Attributes.Title
+                        (score @chunk.Score.ToString("0.0000"))
+                    </summary>
+                    <p class="mt-3">@chunk.Filename</p>
+                    <pre class="text-wrap">@chunk.Text</pre>
+                </details>
+            }
+        </section>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const searchInput = document.getElementById('demo-search-query');
+        const questionButton = document.getElementById('demo-search-question');
+        const status = document.getElementById('demo-search-status');
+        const results = document.getElementById('demo-search-results');
+
+        questionButton.addEventListener('click', () => {
+            searchInput.value = questionButton.dataset.question;
+            results.hidden = true;
+            questionButton.disabled = true;
+            status.textContent = 'Searching...';
+
+            window.setTimeout(() => {
+                results.hidden = false;
+                questionButton.disabled = false;
+                status.textContent = '';
+            }, 700);
+        });
+    </script>
+}
