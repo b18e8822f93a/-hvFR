@@ -15,6 +15,13 @@
                readonly />
     </div>
 
+    <div class="form-check mb-4">
+        <input id="demo-search-streaming" class="form-check-input" type="checkbox" />
+        <label class="form-check-label" for="demo-search-streaming">
+            Simulate streaming answer and retrieved chunks
+        </label>
+    </div>
+
     <div class="mb-4">
         <h2 class="h5">Suggested question</h2>
         <button id="demo-search-question"
@@ -30,14 +37,14 @@
     <div id="demo-search-results" hidden>
         <section class="mb-4">
             <h2 class="h5">Answer</h2>
-            <div style="white-space: pre-line">@Model.Answer</div>
+            <div id="demo-search-answer" style="white-space: pre-line">@Model.Answer</div>
         </section>
 
         <section>
             <h2 class="h5">Retrieved chunks</h2>
             @foreach (var chunk in Model.Chunks)
             {
-                <details class="border rounded p-3 mb-2">
+                <details class="demo-search-chunk border rounded p-3 mb-2" hidden>
                     <summary>
                         Rank @chunk.Rank: @chunk.Attributes.Title
                         (score @chunk.Score.ToString("0.0000"))
@@ -54,20 +61,55 @@
     <script>
         const searchInput = document.getElementById('demo-search-query');
         const questionButton = document.getElementById('demo-search-question');
+        const streamingCheckbox = document.getElementById('demo-search-streaming');
         const status = document.getElementById('demo-search-status');
         const results = document.getElementById('demo-search-results');
+        const answer = document.getElementById('demo-search-answer');
+        const chunks = Array.from(document.querySelectorAll('.demo-search-chunk'));
+        const delay = milliseconds => new Promise(resolve => window.setTimeout(resolve, milliseconds));
 
-        questionButton.addEventListener('click', () => {
+        async function streamAnswer(text) {
+            const characters = Array.from(text);
+
+            for (let index = 0; index < characters.length; index += 16) {
+                answer.textContent = characters.slice(0, index + 16).join('');
+                await delay(20);
+            }
+        }
+
+        async function revealChunks() {
+            for (const chunk of chunks) {
+                chunk.hidden = false;
+                await delay(180);
+            }
+        }
+
+        questionButton.addEventListener('click', async () => {
             searchInput.value = questionButton.dataset.question;
             results.hidden = true;
             questionButton.disabled = true;
+            streamingCheckbox.disabled = true;
             status.textContent = 'Searching...';
 
-            window.setTimeout(() => {
+            const fullAnswer = answer.textContent;
+            chunks.forEach(chunk => { chunk.hidden = true; });
+            answer.textContent = '';
+
+            if (streamingCheckbox.checked) {
+                await delay(300);
                 results.hidden = false;
-                questionButton.disabled = false;
-                status.textContent = '';
-            }, 700);
+                status.textContent = 'Streaming answer and retrieved chunks...';
+                await Promise.all([streamAnswer(fullAnswer), revealChunks()]);
+            } else {
+                await delay(700);
+                answer.textContent = fullAnswer;
+                chunks.forEach(chunk => { chunk.hidden = false; });
+                results.hidden = false;
+            }
+
+            questionButton.disabled = false;
+            streamingCheckbox.disabled = false;
+            status.textContent = '';
         });
     </script>
 }
