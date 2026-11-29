@@ -14,14 +14,11 @@ public class DemoController : Controller
         _environment = environment;
     }
 
-    public async Task<IActionResult> Index(CancellationToken cancellationToken)
+    public IActionResult Index()
     {
         var filePath = Path.Combine(_environment.ContentRootPath, "App_Data", "dummy.json");
-        await using var fileStream = System.IO.File.OpenRead(filePath);
-        var data = await JsonSerializer.DeserializeAsync<DemoDataViewModel>(
-            fileStream,
-            JsonOptions,
-            cancellationToken);
+        using var fileStream = System.IO.File.OpenRead(filePath);
+        var data = JsonSerializer.Deserialize<DemoDataViewModel>(fileStream, JsonOptions);
 
         if (data is null)
         {

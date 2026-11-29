@@ -1,10 +1,11 @@
 # Agent guidance
 
-keep answers brief
-low ceremony
-no need for tests unless specified
-use poco if possible and then extension methods of static modules, in a more functional style
-simplicity and readability are most important
+- keep answers brief
+- low ceremony please
+- no need for checking tests unless specified
+- use poco if possible and then extension methods of static modules, in a more functional style
+- simplicity and readability are most important
+- avoid async unless absolutely required or ask about it
 
 ## Project conventions
 
