@@ -46,11 +46,11 @@
             {
                 <details class="demo-search-chunk border rounded p-3 mb-2" hidden>
                     <summary>
-                        Rank @chunk.Rank: @chunk.Attributes.Title
+                        Rank @chunk.Rank:
+                        <a href="@chunk.Attributes.SourceUrl" target="_blank" rel="noopener noreferrer">@chunk.Filename</a>
                         (score @chunk.Score.ToString("0.0000"))
                     </summary>
-                    <p class="mt-3">@chunk.Filename</p>
-                    <pre class="text-wrap">@chunk.Text</pre>
+                    <pre class="text-wrap mt-3">@chunk.Text</pre>
                 </details>
             }
         </section>
