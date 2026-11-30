@@ -1,0 +1,94 @@
+@{
+    ViewData["Title"] = "Vector Search";
+}
+
+<div class="container py-4">
+    <h1 class="h3 mb-3">Vector Search</h1>
+
+    <form id="vector-search-form" class="mb-4">
+        <label for="vector-search-query" class="form-label">Search query</label>
+        <div class="input-group">
+            <input id="vector-search-query" class="form-control" type="text" required />
+            <button id="vector-search-submit" class="btn btn-primary" type="submit">Search</button>
+        </div>
+    </form>
+
+    <p id="vector-search-status" role="status" aria-live="polite"></p>
+
+    <div id="vector-search-results" hidden>
+        <p id="vector-search-meta" class="text-muted"></p>
+
+        <section class="mb-4">
+            <h2 class="h5">Answer</h2>
+            <div id="vector-search-answer" style="white-space: pre-line"></div>
+        </section>
+
+        <section>
+            <h2 class="h5">Retrieved chunks</h2>
+            <div id="vector-search-chunks"></div>
+        </section>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const form = document.getElementById('vector-search-form');
+        const queryInput = document.getElementById('vector-search-query');
+        const submitButton = document.getElementById('vector-search-submit');
+        const status = document.getElementById('vector-search-status');
+        const results = document.getElementById('vector-search-results');
+        const meta = document.getElementById('vector-search-meta');
+        const answer = document.getElementById('vector-search-answer');
+        const chunks = document.getElementById('vector-search-chunks');
+
+        function renderChunk(chunk) {
+            const details = document.createElement('details');
+            details.className = 'border rounded p-3 mb-2';
+
+            const summary = document.createElement('summary');
+            const link = document.createElement('a');
+            link.href = chunk.attributes.sourceUrl;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.textContent = chunk.filename;
+            summary.append(`Rank ${chunk.rank}: `, link, ` (score ${chunk.score.toFixed(4)})`);
+
+            const text = document.createElement('pre');
+            text.className = 'text-wrap mt-3';
+            text.textContent = chunk.text;
+
+            details.append(summary, text);
+            return details;
+        }
+
+        form.addEventListener('submit', async event => {
+            event.preventDefault();
+            results.hidden = true;
+            submitButton.disabled = true;
+            status.textContent = 'Searching...';
+
+            try {
+                const response = await fetch('/Answers/VectorSearchPayload', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query: queryInput.value })
+                });
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || data.title || `Request failed (${response.status}).`);
+                }
+
+                meta.textContent = `Using ${data.model}`;
+                answer.textContent = data.answer;
+                chunks.replaceChildren(...data.chunks.map(renderChunk));
+                results.hidden = false;
+                status.textContent = '';
+            } catch (error) {
+                status.textContent = `Request failed: ${error.message}`;
+            } finally {
+                submitButton.disabled = false;
+            }
+        });
+    </script>
+}
