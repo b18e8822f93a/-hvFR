@@ -26,6 +26,12 @@ app.UseAuthorization();
 app.MapStaticAssets();
 
 app.MapControllerRoute(
+    name: "portal",
+    pattern: "Portal/{controller=Search}/{action=Index}/{id?}",
+    defaults: new { area = "Portal" })
+    .WithStaticAssets();
+
+app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();

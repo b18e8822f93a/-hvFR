@@ -22,7 +22,7 @@ The backend is expected to provide:
 - `POST /api/search`, with JSON `query` and `top_k` values
 - `POST /api/openai/vector-store/search`, with JSON `query` and `top_k` values,
   returning a snake_case answer object shaped like `App_Data/answers.json`
-  (used by the Vector Search page)
+  (used by the Vector Search page in the Portal area at `/Portal`)
 
 Search requests require a non-empty query and a `top_k` value of at least 1.
 Backend connection, HTTP, or JSON-response failures are reported to the page
