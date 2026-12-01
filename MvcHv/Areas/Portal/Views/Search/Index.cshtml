@@ -1,0 +1,114 @@
+@{
+    ViewData["Title"] = "Vector Search";
+}
+
+<div class="portal-page-header">
+    <h1>Vector Search</h1>
+    <p>Query the knowledge base and review the generated answer with its supporting sources.</p>
+</div>
+
+<section class="portal-card">
+    <form id="search-form" class="portal-search">
+        <div class="portal-field">
+            <label for="search-query">Query</label>
+            <input id="search-query" type="text" placeholder="Ask a question about your documents" autocomplete="off" required />
+        </div>
+        <button id="search-submit" class="portal-button" type="submit">Run search</button>
+    </form>
+</section>
+
+<div id="search-status" class="portal-status" role="status" aria-live="polite" hidden></div>
+
+<div id="search-results" hidden>
+    <section class="portal-card">
+        <header class="portal-card-header">
+            <h2>Answer</h2>
+            <span id="search-model" class="portal-badge"></span>
+        </header>
+        <div id="search-answer" class="portal-answer"></div>
+    </section>
+
+    <section class="portal-card">
+        <header class="portal-card-header">
+            <h2>Retrieved sources</h2>
+            <span id="search-count" class="portal-badge"></span>
+        </header>
+        <div id="search-chunks"></div>
+    </section>
+</div>
+
+@section Scripts {
+    <script>
+        const form = document.getElementById('search-form');
+        const queryInput = document.getElementById('search-query');
+        const submitButton = document.getElementById('search-submit');
+        const status = document.getElementById('search-status');
+        const results = document.getElementById('search-results');
+        const model = document.getElementById('search-model');
+        const count = document.getElementById('search-count');
+        const answer = document.getElementById('search-answer');
+        const chunks = document.getElementById('search-chunks');
+
+        function showStatus(message, isError) {
+            status.hidden = !message;
+            status.textContent = message;
+            status.classList.toggle('error', isError);
+        }
+
+        function renderChunk(chunk) {
+            const details = document.createElement('details');
+            details.className = 'portal-chunk';
+
+            const summary = document.createElement('summary');
+            const rank = document.createElement('span');
+            rank.className = 'portal-rank';
+            rank.textContent = `#${chunk.rank}`;
+            const link = document.createElement('a');
+            link.href = chunk.attributes.sourceUrl;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.textContent = chunk.filename;
+            const score = document.createElement('span');
+            score.className = 'portal-score';
+            score.textContent = `score ${chunk.score.toFixed(4)}`;
+            summary.append(rank, link, score);
+
+            const text = document.createElement('pre');
+            text.textContent = chunk.text;
+
+            details.append(summary, text);
+            return details;
+        }
+
+        form.addEventListener('submit', async event => {
+            event.preventDefault();
+            results.hidden = true;
+            submitButton.disabled = true;
+            showStatus('Searching...', false);
+
+            try {
+                const response = await fetch('/Portal/Search/Query', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query: queryInput.value })
+                });
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || data.title || `Request failed (${response.status}).`);
+                }
+
+                model.textContent = data.model;
+                count.textContent = `${data.chunks.length} results`;
+                answer.textContent = data.answer;
+                chunks.replaceChildren(...data.chunks.map(renderChunk));
+                results.hidden = false;
+                showStatus('', false);
+            } catch (error) {
+                showStatus(`Request failed: ${error.message}`, true);
+            } finally {
+                submitButton.disabled = false;
+            }
+        });
+    </script>
+}
