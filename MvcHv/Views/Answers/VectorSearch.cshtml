@@ -2,25 +2,36 @@
     ViewData["Title"] = "Vector Search";
 }
 
-<div class="container py-4">
-    <h1 class="h3 mb-3">Vector Search</h1>
+<div class="py-4">
+    <h1 class="h3 mb-1">Vector Search</h1>
+    <p class="text-body-secondary mb-4">Ask a question and get an answer based on the retrieved source passages.</p>
 
     <form id="vector-search-form" class="mb-4">
-        <label for="vector-search-query" class="form-label">Search query</label>
-        <div class="input-group">
-            <input id="vector-search-query" class="form-control" type="text" required />
-            <button id="vector-search-submit" class="btn btn-primary" type="submit">Search</button>
+        <label for="vector-search-query" class="visually-hidden">Search query</label>
+        <div class="input-group input-group-lg shadow-sm">
+            <input id="vector-search-query" class="form-control" type="text" placeholder="Ask a question..." required />
+            <button id="vector-search-submit" class="btn btn-primary px-4" type="submit">
+                <span id="vector-search-spinner" class="spinner-border spinner-border-sm me-2" aria-hidden="true" hidden></span>Search
+            </button>
         </div>
     </form>
 
-    <p id="vector-search-status" role="status" aria-live="polite"></p>
+    <div id="vector-search-status" role="status" aria-live="polite"></div>
 
     <div id="vector-search-results" hidden>
-        <p id="vector-search-meta" class="text-muted"></p>
-
         <section class="mb-4">
-            <h2 class="h5">Answer</h2>
-            <div id="vector-search-answer" style="white-space: pre-line"></div>
+            <div class="d-flex justify-content-between align-items-baseline">
+                <h2 class="h5">Answer</h2>
+                <small id="vector-search-meta" class="text-body-secondary"></small>
+            </div>
+            <div class="card shadow-sm">
+                <div id="vector-search-answer" class="card-body prose"></div>
+            </div>
+        </section>
+
+        <section id="vector-search-follow-ups-section" class="mb-4" hidden>
+            <h2 class="h5">Related questions</h2>
+            <div id="vector-search-follow-ups" class="d-flex flex-wrap gap-2"></div>
         </section>
 
         <section>
@@ -35,26 +46,76 @@
         const form = document.getElementById('vector-search-form');
         const queryInput = document.getElementById('vector-search-query');
         const submitButton = document.getElementById('vector-search-submit');
+        const spinner = document.getElementById('vector-search-spinner');
         const status = document.getElementById('vector-search-status');
         const results = document.getElementById('vector-search-results');
         const meta = document.getElementById('vector-search-meta');
         const answer = document.getElementById('vector-search-answer');
         const chunks = document.getElementById('vector-search-chunks');
+        const followUpsSection = document.getElementById('vector-search-follow-ups-section');
+        const followUps = document.getElementById('vector-search-follow-ups');
+        let latestSearch = 0;
+
+        function setStatus(message, isError = false) {
+            status.textContent = message;
+            status.className = message ? (isError ? 'alert alert-danger' : 'text-body-secondary mb-3') : '';
+        }
+
+        function renderFollowUp(question) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'btn btn-outline-primary rounded-pill text-start';
+            button.textContent = question;
+            button.addEventListener('click', () => {
+                queryInput.value = question;
+                form.requestSubmit();
+            });
+            return button;
+        }
+
+        // Suggestions are optional, so a failure here never affects the answer.
+        async function loadFollowUps(search, query, data) {
+            try {
+                const response = await fetch('/Answers/FollowUpQuestions', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query, answer: data.answer, chunks: data.chunks.map(chunk => chunk.text) })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Request failed (${response.status}).`);
+                }
+
+                const { questions } = await response.json();
+
+                if (search === latestSearch && questions.length > 0) {
+                    followUps.replaceChildren(...questions.map(renderFollowUp));
+                    followUpsSection.hidden = false;
+                }
+            } catch (error) {
+                console.warn(`Could not load related questions: ${error.message}`);
+            }
+        }
 
         function renderChunk(chunk) {
             const details = document.createElement('details');
-            details.className = 'border rounded p-3 mb-2';
+            details.className = 'bg-white border rounded shadow-sm mb-2';
 
             const summary = document.createElement('summary');
+            summary.className = 'px-3 py-2';
             const link = document.createElement('a');
             link.href = chunk.attributes.sourceUrl;
             link.target = '_blank';
             link.rel = 'noopener noreferrer';
-            link.textContent = chunk.filename;
-            summary.append(`Rank ${chunk.rank}: `, link, ` (score ${chunk.score.toFixed(4)})`);
+            link.className = 'text-break';
+            link.textContent = chunk.attributes.title || chunk.filename;
+            const score = document.createElement('small');
+            score.className = 'text-body-secondary ms-1';
+            score.textContent = `(score ${chunk.score.toFixed(4)})`;
+            summary.append(`Rank ${chunk.rank}: `, link, score);
 
-            const text = document.createElement('pre');
-            text.className = 'text-wrap mt-3';
+            const text = document.createElement('div');
+            text.className = 'px-3 pb-3 small pre-line';
             text.textContent = chunk.text;
 
             details.append(summary, text);
@@ -63,15 +124,20 @@
 
         form.addEventListener('submit', async event => {
             event.preventDefault();
+            const query = queryInput.value;
+            const search = ++latestSearch;
             results.hidden = true;
+            followUpsSection.hidden = true;
+            followUps.replaceChildren();
             submitButton.disabled = true;
-            status.textContent = 'Searching...';
+            spinner.hidden = false;
+            setStatus('Searching...');
 
             try {
                 const response = await fetch('/Answers/VectorSearchPayload', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ query: queryInput.value })
+                    body: JSON.stringify({ query })
                 });
                 const data = await response.json();
 
@@ -83,11 +149,13 @@
                 answer.textContent = data.answer;
                 chunks.replaceChildren(...data.chunks.map(renderChunk));
                 results.hidden = false;
-                status.textContent = '';
+                setStatus('');
+                loadFollowUps(search, query, data);
             } catch (error) {
-                status.textContent = `Request failed: ${error.message}`;
+                setStatus(`Request failed: ${error.message}`, true);
             } finally {
                 submitButton.disabled = false;
+                spinner.hidden = true;
             }
         });
     </script>

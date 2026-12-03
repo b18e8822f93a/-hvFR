@@ -8,6 +8,17 @@ builder.Services.AddHttpClient("BackendApi", client =>
     client.BaseAddress = new Uri(baseUrl);
 });
 
+builder.Services.AddHttpClient("OpenAi", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["OpenAi:BaseUrl"] ?? "https://api.openai.com/v1/");
+
+    var apiKey = builder.Configuration["OpenAi:ApiKey"];
+    if (!string.IsNullOrWhiteSpace(apiKey))
+    {
+        client.DefaultRequestHeaders.Authorization = new("Bearer", apiKey);
+    }
+});
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

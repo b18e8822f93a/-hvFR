@@ -13,6 +13,7 @@
 - Keep browser-served assets in `wwwroot`. JSON data files used by the app belong in `App_Data`; read them using `IWebHostEnvironment.ContentRootPath` and deserialize into typed models.
 - Preserve the `App_Data\**\*.json` content settings in `MvcHv.csproj` so JSON files are copied to build and publish output.
 - Make outbound backend requests through the named `BackendApi` `HttpClient`. Configure its base URL with `BackendApi:BaseUrl` (or the `BackendApi__BaseUrl` environment variable).
+- Make OpenAI requests through the named `OpenAi` `HttpClient`. Configure the key with `OpenAi:ApiKey` (or `OpenAi__ApiKey`) and the follow-up model with `OpenAi:FollowUpModel`.
 - Do not commit credentials or secrets. Use environment-specific configuration for sensitive values.
 
 ## Common commands

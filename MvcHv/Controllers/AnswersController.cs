@@ -12,11 +12,16 @@ public class AnswersController : Controller
         PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower
     };
 
+    private readonly IConfiguration _configuration;
     private readonly IWebHostEnvironment _environment;
     private readonly IHttpClientFactory _httpClientFactory;
 
-    public AnswersController(IWebHostEnvironment environment, IHttpClientFactory httpClientFactory)
+    public AnswersController(
+        IConfiguration configuration,
+        IWebHostEnvironment environment,
+        IHttpClientFactory httpClientFactory)
     {
+        _configuration = configuration;
         _environment = environment;
         _httpClientFactory = httpClientFactory;
     }
@@ -62,6 +67,33 @@ public class AnswersController : Controller
             return StatusCode(StatusCodes.Status502BadGateway, new
             {
                 error = "The backend API request failed. Check that the API is running and configured correctly."
+            });
+        }
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> FollowUpQuestions([FromBody] FollowUpQuestionsRequest request)
+    {
+        if (request is null || string.IsNullOrWhiteSpace(request.Query) || string.IsNullOrWhiteSpace(request.Answer))
+        {
+            return BadRequest(new { error = "A query and an answer are required." });
+        }
+
+        try
+        {
+            var model = _configuration["OpenAi:FollowUpModel"] ?? "gpt-4.1-mini";
+            var client = _httpClientFactory.CreateClient("OpenAi");
+            var response = await client.PostAsJsonAsync("chat/completions", request.ToChatRequest(model));
+            response.EnsureSuccessStatusCode();
+            var completion = await response.Content.ReadFromJsonAsync<ChatCompletionResponse>();
+
+            return Json(completion.ToFollowUpQuestions());
+        }
+        catch (Exception exception) when (exception is HttpRequestException or JsonException)
+        {
+            return StatusCode(StatusCodes.Status502BadGateway, new
+            {
+                error = "The OpenAI request failed. Check that OpenAi:ApiKey is configured."
             });
         }
     }
