@@ -2,3 +2,4 @@ obj/
 lib/
 bin/
 settings.json
+App_Data/portal-audit.jsonl
