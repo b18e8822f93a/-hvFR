@@ -28,6 +28,12 @@ Search requests require a non-empty query and a `top_k` value of at least 1.
 Backend connection, HTTP, or JSON-response failures are reported to the page
 as a `502 Bad Gateway` response.
 
+## Logging
+
+Serilog writes application and HTTP request logs to `MvcHv/logs/mvc-YYYYMMDD.log`,
+rolling daily and retaining the most recent 31 files by default. Configure minimum
+log levels in the `Serilog:MinimumLevel` section of `MvcHv/appsettings.json`.
+
 ## Build
 
 ```sh
