@@ -12,4 +12,7 @@ public class ModerationResult
 {
     [JsonPropertyName("flagged")]
     public bool Flagged { get; set; }
+
+    [JsonPropertyName("categories")]
+    public Dictionary<string, bool> Categories { get; set; } = [];
 }

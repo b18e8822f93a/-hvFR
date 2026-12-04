@@ -11,10 +11,16 @@ public class HomeController : Controller
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly IWebHostEnvironment _environment;
 
-    public HomeController(IHttpClientFactory httpClientFactory, IWebHostEnvironment environment)
+    private readonly ILogger<HomeController> _logger;
+
+    public HomeController(
+        IHttpClientFactory httpClientFactory,
+        IWebHostEnvironment environment,
+        ILogger<HomeController> logger)
     {
         _httpClientFactory = httpClientFactory;
         _environment = environment;
+        _logger = logger;
     }
 
     public IActionResult Index()
@@ -77,7 +83,19 @@ public class HomeController : Controller
                 .PostAsJsonAsync("v1/moderations", new { model = "omni-moderation-latest", input = request.Query });
             moderation.EnsureSuccessStatusCode();
             var moderationResult = await moderation.Content.ReadFromJsonAsync<ModerationResponse>();
-            if (moderationResult?.Results.Any(r => r.Flagged) == true)
+            var flagged = moderationResult?.Results.Any(r => r.Flagged) == true;
+            var flaggedCategories = moderationResult?.Results
+                .SelectMany(r => r.Categories)
+                .Where(c => c.Value)
+                .Select(c => c.Key)
+                .Distinct()
+                .ToArray() ?? [];
+            _logger.LogInformation(
+                "Moderation result: Flagged={Flagged}, Categories={Categories}",
+                flagged,
+                string.Join(", ", flaggedCategories));
+
+            if (flagged)
             {
                 return BadRequest(new { error = "The query was flagged by content moderation." });
             }
