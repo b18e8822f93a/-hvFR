@@ -28,6 +28,24 @@ Search requests require a non-empty query and a `top_k` value of at least 1.
 Backend connection, HTTP, or JSON-response failures are reported to the page
 as a `502 Bad Gateway` response.
 
+## Direct vector store search
+
+`POST /Portal/Search/VectorStoreQuery` searches OpenAI directly and returns the
+raw JSON response. Configure the API key with `OpenAi__ApiKey` or
+`OPENAI_API_KEY`, and the vector store ID with `OpenAi__VectorStoreId` or
+`VECTOR_STORE_ID`. Keep the API key out of source control.
+
+For example, send:
+
+```json
+{"query":"When should the postnatal home visit take place?","topK":5,"geography":"England"}
+```
+
+`topK` defaults to 5 and must be between 1 and 50. Omit `geography` or set it
+to null to search all geographies; otherwise it is an exact, case-sensitive
+file-attribute filter. This endpoint is separate from the existing Portal page
+search and does not change its response format.
+
 ## Build
 
 ```sh

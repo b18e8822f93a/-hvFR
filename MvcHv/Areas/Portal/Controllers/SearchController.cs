@@ -14,15 +14,69 @@ public class SearchController : Controller
     };
 
     private readonly IHttpClientFactory _httpClientFactory;
+    private readonly IConfiguration _configuration;
+    private readonly ILogger<SearchController> _logger;
 
-    public SearchController(IHttpClientFactory httpClientFactory)
+    public SearchController(
+        IHttpClientFactory httpClientFactory,
+        IConfiguration configuration,
+        ILogger<SearchController> logger)
     {
         _httpClientFactory = httpClientFactory;
+        _configuration = configuration;
+        _logger = logger;
     }
 
     public IActionResult Index()
     {
         return View();
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> VectorStoreQuery([FromBody] SearchApiRequest request)
+    {
+        if (request is null || string.IsNullOrWhiteSpace(request.Query) || request.TopK is < 1 or > 50)
+        {
+            return BadRequest(new { error = "A query is required and TopK must be between 1 and 50." });
+        }
+
+        var vectorStoreId = _configuration["OpenAi:VectorStoreId"] ?? _configuration["VECTOR_STORE_ID"];
+        var client = _httpClientFactory.CreateClient("OpenAi");
+        if (string.IsNullOrWhiteSpace(vectorStoreId) ||
+            string.IsNullOrWhiteSpace(client.DefaultRequestHeaders.Authorization?.Parameter))
+        {
+            _logger.LogError("OpenAI API key or vector store ID is not configured.");
+            return StatusCode(StatusCodes.Status500InternalServerError, new
+            {
+                error = "OpenAI API key or vector store ID is not configured."
+            });
+        }
+
+        var body = new Dictionary<string, object>
+        {
+            ["query"] = request.Query,
+            ["max_num_results"] = request.TopK
+        };
+        if (!string.IsNullOrEmpty(request.Geography))
+        {
+            body["filters"] = new { type = "eq", key = "geography", value = request.Geography };
+        }
+
+        try
+        {
+            using var response = await client.PostAsJsonAsync(
+                $"v1/vector_stores/{Uri.EscapeDataString(vectorStoreId)}/search", body);
+            response.EnsureSuccessStatusCode();
+            var responseContent = await response.Content.ReadAsStringAsync();
+            _logger.LogInformation("OpenAI API Response: {response}", responseContent);
+            using var results = JsonDocument.Parse(responseContent);
+            return Json(results.RootElement.Clone());
+        }
+        catch (Exception exception) when (exception is HttpRequestException or JsonException)
+        {
+            _logger.LogError(exception, "OpenAI vector store search failed.");
+            return StatusCode(StatusCodes.Status502BadGateway, new { error = "OpenAI vector store search failed." });
+        }
     }
 
     [HttpPost]
@@ -48,6 +102,7 @@ public class SearchController : Controller
         }
         catch (Exception exception) when (exception is HttpRequestException or JsonException)
         {
+            _logger.LogError(exception, "Backend API request failed.");
             return StatusCode(StatusCodes.Status502BadGateway, new
             {
                 error = "The backend API request failed. Check that the API is running and configured correctly."
