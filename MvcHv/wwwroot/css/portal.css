@@ -166,6 +166,21 @@ body.portal {
 .portal-rank { font-weight: 600; color: var(--p-muted); }
 .portal-score { color: var(--p-muted); font-variant-numeric: tabular-nums; }
 
+.portal-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.portal-chip {
+    padding: 6px 14px;
+    border: 1px solid #cdd3df;
+    border-radius: 999px;
+    background: var(--p-surface);
+    color: var(--p-accent-dark);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.portal-chip:hover { background: #eef1fb; border-color: var(--p-accent); }
+
 .portal-chunk pre {
     margin: 10px 0 0;
     padding: 12px;

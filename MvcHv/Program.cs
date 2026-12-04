@@ -10,7 +10,7 @@ builder.Services.AddHttpClient("BackendApi", client =>
 
 builder.Services.AddHttpClient("OpenAi", client =>
 {
-    client.BaseAddress = new Uri("https://api.openai.com/");
+    client.BaseAddress = new Uri(builder.Configuration["OpenAi:BaseUrl"] ?? "https://api.openai.com/");
     var apiKey = builder.Configuration["OpenAi:ApiKey"] ?? builder.Configuration["OPENAI_API_KEY"];
     if (!string.IsNullOrWhiteSpace(apiKey))
     {

@@ -24,6 +24,14 @@ The backend is expected to provide:
   returning a snake_case answer object shaped like `App_Data/answers.json`
   (used by the Vector Search page in the Portal area at `/Portal`)
 
+The Vector Search page in the Portal area also suggests three related questions
+after each search. `POST /Portal/Search/FollowUpQuestions` sends the query and
+the retrieved chunks (and an answer, when provided) to the OpenAI chat
+completions API and returns `{"questions": [...]}`. It uses the same OpenAI key
+as the direct vector store search below. The model defaults to `gpt-4.1-mini`;
+override it with `OpenAi:FollowUpModel`. If the request fails, the suggestions
+are simply not shown.
+
 Search requests require a non-empty query and a `top_k` value of at least 1.
 Backend connection, HTTP, or JSON-response failures are reported to the page
 as a `502 Bad Gateway` response.

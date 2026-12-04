@@ -28,6 +28,13 @@
 <div id="search-status" class="portal-status" role="status" aria-live="polite" hidden></div>
 
 <div id="search-results" hidden>
+    <section id="search-follow-ups-section" class="portal-card" hidden>
+        <header class="portal-card-header">
+            <h2>Related questions</h2>
+        </header>
+        <div id="search-follow-ups" class="portal-chips"></div>
+    </section>
+
     <section class="portal-card">
         <header class="portal-card-header">
             <h2>Retrieved sources</h2>
@@ -48,11 +55,52 @@
         const results = document.getElementById('search-results');
         const count = document.getElementById('search-count');
         const chunks = document.getElementById('search-chunks');
+        const followUpsSection = document.getElementById('search-follow-ups-section');
+        const followUps = document.getElementById('search-follow-ups');
+        let latestSearch = 0;
 
         function showStatus(message, isError) {
             status.hidden = !message;
             status.textContent = message;
             status.classList.toggle('error', isError);
+        }
+
+        function renderFollowUp(question) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'portal-chip';
+            button.textContent = question;
+            button.addEventListener('click', () => {
+                queryInput.value = question;
+                form.requestSubmit();
+            });
+            return button;
+        }
+
+        // Suggestions are optional, so a failure here never affects the results.
+        async function loadFollowUps(search, query, resultArray) {
+            const excerpts = resultArray.map(result => (result.content || []).map(part => part.text).join('\n'));
+
+            try {
+                const response = await fetch('/Portal/Search/FollowUpQuestions', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query, chunks: excerpts })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Request failed (${response.status}).`);
+                }
+
+                const { questions } = await response.json();
+
+                if (search === latestSearch && questions.length > 0) {
+                    followUps.replaceChildren(...questions.map(renderFollowUp));
+                    followUpsSection.hidden = false;
+                }
+            } catch (error) {
+                console.warn(`Could not load related questions: ${error.message}`);
+            }
         }
 
         function renderResult(result, index) {
@@ -89,7 +137,11 @@
 
         form.addEventListener('submit', async event => {
             event.preventDefault();
+            const query = queryInput.value;
+            const search = ++latestSearch;
             results.hidden = true;
+            followUpsSection.hidden = true;
+            followUps.replaceChildren();
             submitButton.disabled = true;
             showStatus('Searching OpenAI vector store...', false);
 
@@ -100,7 +152,7 @@
                 }
 
                 const requestBody = {
-                    query: queryInput.value,
+                    query,
                     topK: topK
                 };
 
@@ -124,6 +176,9 @@
                 chunks.replaceChildren(...resultArray.map(renderResult));
                 results.hidden = false;
                 showStatus('', false);
+                if (resultArray.length > 0) {
+                    loadFollowUps(search, query, resultArray);
+                }
             } catch (error) {
                 showStatus(`Search failed: ${error.message}`, true);
             } finally {

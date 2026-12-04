@@ -80,6 +80,31 @@ public class SearchController : Controller
     }
 
     [HttpPost]
+    public async Task<IActionResult> FollowUpQuestions([FromBody] FollowUpQuestionsRequest request)
+    {
+        if (request is null || string.IsNullOrWhiteSpace(request.Query) || request.Chunks.Count == 0)
+        {
+            return BadRequest(new { error = "A query and at least one excerpt are required." });
+        }
+
+        try
+        {
+            var model = _configuration["OpenAi:FollowUpModel"] ?? "gpt-4.1-mini";
+            var client = _httpClientFactory.CreateClient("OpenAi");
+            var response = await client.PostAsJsonAsync("v1/chat/completions", request.ToChatRequest(model));
+            response.EnsureSuccessStatusCode();
+            var completion = await response.Content.ReadFromJsonAsync<ChatCompletionResponse>();
+
+            return Json(completion.ToFollowUpQuestions());
+        }
+        catch (Exception exception) when (exception is HttpRequestException or JsonException)
+        {
+            _logger.LogError(exception, "OpenAI follow-up questions request failed.");
+            return StatusCode(StatusCodes.Status502BadGateway, new { error = "The follow-up questions request failed." });
+        }
+    }
+
+    [HttpPost]
     public async Task<IActionResult> Query([FromBody] SearchApiRequest request)
     {
         if (request is null || string.IsNullOrWhiteSpace(request.Query) || request.TopK < 1)

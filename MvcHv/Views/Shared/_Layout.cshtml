@@ -10,37 +10,41 @@
     <link rel="stylesheet" href="~/MvcHv.styles.css" asp-append-version="true" />
 </head>
 <body>
+    @{
+        var area = (string?)ViewContext.RouteData.Values["area"];
+        var controller = (string?)ViewContext.RouteData.Values["controller"];
+        var action = (string?)ViewContext.RouteData.Values["action"];
+        var links = new[]
+        {
+            (Area: "", Controller: "Home", Action: "Index", Text: "Home"),
+            (Area: "", Controller: "Home", Action: "Privacy", Text: "Privacy"),
+            (Area: "", Controller: "Demo", Action: "Index", Text: "JSON Demo"),
+            (Area: "", Controller: "Answers", Action: "Index", Text: "Saved Answer"),
+            (Area: "", Controller: "Answers", Action: "SearchDemo", Text: "Search Demo"),
+            (Area: "Portal", Controller: "Search", Action: "Index", Text: "Portal")
+        };
+    }
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm         navbar-light bg-white mb-3">
-            <div class="container-fluid">
-                        <a class="navbar-brand nav-brand" asp-area="" asp-controller="Home" asp-action="Index">
-                            <span class="logo-box">HV</span>
-                            <span>HealthVisitor<strong>.co.uk</strong></span>
-                        </a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+        <nav class="navbar navbar-expand-sm bg-white">
+            <div class="container">
+                <a class="navbar-brand nav-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                    <span class="logo-box">HV</span>
+                    <span>HealthVisitor<strong>.co.uk</strong></span>
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-nav" aria-controls="main-nav"
                         aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Demo" asp-action="Index">JSON Demo</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Answers" asp-action="Index">Saved Answer</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Answers" asp-action="SearchDemo">Search Demo</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="Portal" asp-controller="Search" asp-action="Index">Portal</a>
-                        </li>
+                <div id="main-nav" class="navbar-collapse collapse">
+                    <ul class="navbar-nav">
+                        @foreach (var link in links)
+                        {
+                            var isActive = (area ?? "") == link.Area && controller == link.Controller && action == link.Action;
+                            <li class="nav-item">
+                                <a class="nav-link@(isActive ? " active" : "")" aria-current="@(isActive ? "page" : null)"
+                                   asp-area="@link.Area" asp-controller="@link.Controller" asp-action="@link.Action">@link.Text</a>
+                            </li>
+                        }
                     </ul>
                 </div>
             </div>
@@ -57,7 +61,6 @@
             &copy; 2026 - MvcHv - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
         </div>
     </footer>
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
