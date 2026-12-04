@@ -62,6 +62,32 @@ public class HomeController : Controller
         }
     }
 
+     [HttpPost]
+    public async Task<IActionResult> TestModeration([FromBody] SearchApiRequest request)
+    {
+        if (request is null || string.IsNullOrWhiteSpace(request.Query) || request.TopK < 1)
+        {
+            return BadRequest(new { error = "A query is required and TopK must be at least 1." });
+        }
+
+        try
+        {
+            var error = await request.Query.ModerationErrorAsync(
+                _environment, _httpClientFactory.CreateClient("OpenAi"), _logger);
+            if (error is not null)
+            {
+                return BadRequest(new { error });
+            }
+
+        }
+        catch (Exception exception) when (exception is HttpRequestException or JsonException)
+        {
+            return BackendUnavailable();
+        }
+
+         return Json( new { });
+    }
+
     [HttpPost]
     public async Task<IActionResult> SearchPayload([FromBody] SearchApiRequest request)
     {
@@ -70,34 +96,13 @@ public class HomeController : Controller
             return BadRequest(new { error = "A query is required and TopK must be at least 1." });
         }
 
-        var badWordsPath = Path.Combine(_environment.ContentRootPath, "App_Data", "badwords.json");
-        var badWords = JsonSerializer.Deserialize<string[]>(await System.IO.File.ReadAllTextAsync(badWordsPath)) ?? [];
-        if (request.Query.ContainsBadWord(badWords))
-        {
-            return BadRequest(new { error = "The query contains inappropriate language." });
-        }
-
         try
         {
-            var moderation = await _httpClientFactory.CreateClient("OpenAi")
-                .PostAsJsonAsync("v1/moderations", new { model = "omni-moderation-latest", input = request.Query });
-            moderation.EnsureSuccessStatusCode();
-            var moderationResult = await moderation.Content.ReadFromJsonAsync<ModerationResponse>();
-            var flagged = moderationResult?.Results.Any(r => r.Flagged) == true;
-            var flaggedCategories = moderationResult?.Results
-                .SelectMany(r => r.Categories)
-                .Where(c => c.Value)
-                .Select(c => c.Key)
-                .Distinct()
-                .ToArray() ?? [];
-            _logger.LogInformation(
-                "Moderation result: Flagged={Flagged}, Categories={Categories}",
-                flagged,
-                string.Join(", ", flaggedCategories));
-
-            if (flagged)
+            var error = await request.Query.ModerationErrorAsync(
+                _environment, _httpClientFactory.CreateClient("OpenAi"), _logger);
+            if (error is not null)
             {
-                return BadRequest(new { error = "The query was flagged by content moderation." });
+                return BadRequest(new { error });
             }
 
             var client = _httpClientFactory.CreateClient("BackendApi");

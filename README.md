@@ -4,7 +4,7 @@ An ASP.NET Core MVC page for exercising a separate JSON API.
 
 ## Run locally
 
-The project targets .NET 10. Start the MVC app from the repository root:
+The project targets .NET 11. Start the MVC app from the repository root:
 
 ```sh
 dotnet run --project MvcHv

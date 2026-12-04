@@ -15,15 +15,18 @@ public class SearchController : Controller
 
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly IConfiguration _configuration;
+    private readonly IWebHostEnvironment _environment;
     private readonly ILogger<SearchController> _logger;
 
     public SearchController(
         IHttpClientFactory httpClientFactory,
         IConfiguration configuration,
+        IWebHostEnvironment environment,
         ILogger<SearchController> logger)
     {
         _httpClientFactory = httpClientFactory;
         _configuration = configuration;
+        _environment = environment;
         _logger = logger;
     }
 
@@ -64,6 +67,12 @@ public class SearchController : Controller
 
         try
         {
+            var error = await request.Query.ModerationErrorAsync(_environment, client, _logger);
+            if (error is not null)
+            {
+                return BadRequest(new { error });
+            }
+
             using var response = await client.PostAsJsonAsync(
                 $"v1/vector_stores/{Uri.EscapeDataString(vectorStoreId)}/search", body);
             response.EnsureSuccessStatusCode();
