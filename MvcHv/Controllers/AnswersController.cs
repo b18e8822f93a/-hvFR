@@ -1,4 +1,3 @@
-using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 using MvcHv.Models;
@@ -12,18 +11,11 @@ public class AnswersController : Controller
         PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower
     };
 
-    private readonly IConfiguration _configuration;
     private readonly IWebHostEnvironment _environment;
-    private readonly IHttpClientFactory _httpClientFactory;
 
-    public AnswersController(
-        IConfiguration configuration,
-        IWebHostEnvironment environment,
-        IHttpClientFactory httpClientFactory)
+    public AnswersController(IWebHostEnvironment environment)
     {
-        _configuration = configuration;
         _environment = environment;
-        _httpClientFactory = httpClientFactory;
     }
 
     public IActionResult Index()
@@ -34,68 +26,6 @@ public class AnswersController : Controller
     public IActionResult SearchDemo()
     {
         return View(LoadAnswer());
-    }
-
-    public IActionResult VectorSearch()
-    {
-        return View();
-    }
-
-    [HttpPost]
-    public async Task<IActionResult> VectorSearchPayload([FromBody] SearchApiRequest request)
-    {
-        if (request is null || string.IsNullOrWhiteSpace(request.Query) || request.TopK < 1)
-        {
-            return BadRequest(new { error = "A query is required and TopK must be at least 1." });
-        }
-
-        try
-        {
-            var client = _httpClientFactory.CreateClient("BackendApi");
-            var response = await client.PostAsJsonAsync("api/openai/vector-store/search", new
-            {
-                query = request.Query,
-                top_k = request.TopK
-            });
-            response.EnsureSuccessStatusCode();
-            var answer = await response.Content.ReadFromJsonAsync<AnswersViewModel>(JsonOptions);
-
-            return Json(answer ?? new AnswersViewModel());
-        }
-        catch (Exception exception) when (exception is HttpRequestException or JsonException)
-        {
-            return StatusCode(StatusCodes.Status502BadGateway, new
-            {
-                error = "The backend API request failed. Check that the API is running and configured correctly."
-            });
-        }
-    }
-
-    [HttpPost]
-    public async Task<IActionResult> FollowUpQuestions([FromBody] FollowUpQuestionsRequest request)
-    {
-        if (request is null || string.IsNullOrWhiteSpace(request.Query) || string.IsNullOrWhiteSpace(request.Answer))
-        {
-            return BadRequest(new { error = "A query and an answer are required." });
-        }
-
-        try
-        {
-            var model = _configuration["OpenAi:FollowUpModel"] ?? "gpt-4.1-mini";
-            var client = _httpClientFactory.CreateClient("OpenAi");
-            var response = await client.PostAsJsonAsync("chat/completions", request.ToChatRequest(model));
-            response.EnsureSuccessStatusCode();
-            var completion = await response.Content.ReadFromJsonAsync<ChatCompletionResponse>();
-
-            return Json(completion.ToFollowUpQuestions());
-        }
-        catch (Exception exception) when (exception is HttpRequestException or JsonException)
-        {
-            return StatusCode(StatusCodes.Status502BadGateway, new
-            {
-                error = "The OpenAI request failed. Check that OpenAi:ApiKey is configured."
-            });
-        }
     }
 
     private AnswersViewModel LoadAnswer()

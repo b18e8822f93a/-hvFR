@@ -10,12 +10,12 @@ builder.Services.AddHttpClient("BackendApi", client =>
 
 builder.Services.AddHttpClient("OpenAi", client =>
 {
-    client.BaseAddress = new Uri(builder.Configuration["OpenAi:BaseUrl"] ?? "https://api.openai.com/v1/");
-
-    var apiKey = builder.Configuration["OpenAi:ApiKey"];
+    client.BaseAddress = new Uri(builder.Configuration["OpenAi:BaseUrl"] ?? "https://api.openai.com/");
+    var apiKey = builder.Configuration["OpenAi:ApiKey"] ?? builder.Configuration["OPENAI_API_KEY"];
     if (!string.IsNullOrWhiteSpace(apiKey))
     {
-        client.DefaultRequestHeaders.Authorization = new("Bearer", apiKey);
+        client.DefaultRequestHeaders.Authorization =
+            new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", apiKey);
     }
 });
 
@@ -35,6 +35,12 @@ app.UseRouting();
 app.UseAuthorization();
 
 app.MapStaticAssets();
+
+app.MapControllerRoute(
+    name: "portal",
+    pattern: "Portal/{controller=Search}/{action=Index}/{id?}",
+    defaults: new { area = "Portal" })
+    .WithStaticAssets();
 
 app.MapControllerRoute(
     name: "default",

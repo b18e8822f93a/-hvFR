@@ -9,10 +9,12 @@ namespace MvcHv.Controllers;
 public class HomeController : Controller
 {
     private readonly IHttpClientFactory _httpClientFactory;
+    private readonly IWebHostEnvironment _environment;
 
-    public HomeController(IHttpClientFactory httpClientFactory)
+    public HomeController(IHttpClientFactory httpClientFactory, IWebHostEnvironment environment)
     {
         _httpClientFactory = httpClientFactory;
+        _environment = environment;
     }
 
     public IActionResult Index()
@@ -62,8 +64,24 @@ public class HomeController : Controller
             return BadRequest(new { error = "A query is required and TopK must be at least 1." });
         }
 
+        var badWordsPath = Path.Combine(_environment.ContentRootPath, "App_Data", "badwords.json");
+        var badWords = JsonSerializer.Deserialize<string[]>(await System.IO.File.ReadAllTextAsync(badWordsPath)) ?? [];
+        if (request.Query.ContainsBadWord(badWords))
+        {
+            return BadRequest(new { error = "The query contains inappropriate language." });
+        }
+
         try
         {
+            var moderation = await _httpClientFactory.CreateClient("OpenAi")
+                .PostAsJsonAsync("v1/moderations", new { model = "omni-moderation-latest", input = request.Query });
+            moderation.EnsureSuccessStatusCode();
+            var moderationResult = await moderation.Content.ReadFromJsonAsync<ModerationResponse>();
+            if (moderationResult?.Results.Any(r => r.Flagged) == true)
+            {
+                return BadRequest(new { error = "The query was flagged by content moderation." });
+            }
+
             var client = _httpClientFactory.CreateClient("BackendApi");
             var response = await client.PostAsJsonAsync("api/search", new
             {

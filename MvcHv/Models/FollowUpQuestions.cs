@@ -36,7 +36,7 @@ public static class FollowUpQuestions
     public const int Count = 3;
 
     private const string SystemPrompt = """
-        Given the user's question, the answer and these excerpts, propose 3 follow up questions the user is likely to ask next.
+        Given the user's question, the answer (when provided) and these excerpts, propose 3 follow up questions the user is likely to ask next.
         Rules: each answerable from the excerpts, under 12 words, no overlap with what was already answered, each on a different angle.
         Return JSON: {"questions": ["...", "...", "..."]}
         """;
@@ -81,6 +81,8 @@ public static class FollowUpQuestions
             "\n\n",
             request.Chunks.Select((chunk, index) => $"[{index + 1}] {chunk}"));
 
-        return $"Question:\n{request.Query}\n\nAnswer:\n{request.Answer}\n\nExcerpts:\n{excerpts}";
+        var answer = string.IsNullOrWhiteSpace(request.Answer) ? string.Empty : $"Answer:\n{request.Answer}\n\n";
+
+        return $"Question:\n{request.Query}\n\n{answer}Excerpts:\n{excerpts}";
     }
 }

@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -9,24 +9,28 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/MvcHv.styles.css" asp-append-version="true" />
 </head>
-<body class="bg-body-tertiary">
+<body>
     @{
+        var area = (string?)ViewContext.RouteData.Values["area"];
         var controller = (string?)ViewContext.RouteData.Values["controller"];
         var action = (string?)ViewContext.RouteData.Values["action"];
         var links = new[]
         {
-            (Controller: "Home", Action: "Index", Text: "Home"),
-            (Controller: "Home", Action: "Privacy", Text: "Privacy"),
-            (Controller: "Demo", Action: "Index", Text: "JSON Demo"),
-            (Controller: "Answers", Action: "Index", Text: "Saved Answer"),
-            (Controller: "Answers", Action: "SearchDemo", Text: "Search Demo"),
-            (Controller: "Answers", Action: "VectorSearch", Text: "Vector Search")
+            (Area: "", Controller: "Home", Action: "Index", Text: "Home"),
+            (Area: "", Controller: "Home", Action: "Privacy", Text: "Privacy"),
+            (Area: "", Controller: "Demo", Action: "Index", Text: "JSON Demo"),
+            (Area: "", Controller: "Answers", Action: "Index", Text: "Saved Answer"),
+            (Area: "", Controller: "Answers", Action: "SearchDemo", Text: "Search Demo"),
+            (Area: "Portal", Controller: "Search", Action: "Index", Text: "Portal")
         };
     }
     <header>
-        <nav class="navbar navbar-expand-sm bg-white border-bottom">
+        <nav class="navbar navbar-expand-sm bg-white">
             <div class="container">
-                <a class="navbar-brand fw-semibold" asp-area="" asp-controller="Home" asp-action="Index">MvcHv</a>
+                <a class="navbar-brand nav-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                    <span class="logo-box">HV</span>
+                    <span>HealthVisitor<strong>.co.uk</strong></span>
+                </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-nav" aria-controls="main-nav"
                         aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
@@ -35,10 +39,10 @@
                     <ul class="navbar-nav">
                         @foreach (var link in links)
                         {
-                            var isActive = controller == link.Controller && action == link.Action;
+                            var isActive = (area ?? "") == link.Area && controller == link.Controller && action == link.Action;
                             <li class="nav-item">
                                 <a class="nav-link@(isActive ? " active" : "")" aria-current="@(isActive ? "page" : null)"
-                                   asp-area="" asp-controller="@link.Controller" asp-action="@link.Action">@link.Text</a>
+                                   asp-area="@link.Area" asp-controller="@link.Controller" asp-action="@link.Action">@link.Text</a>
                             </li>
                         }
                     </ul>
@@ -52,7 +56,7 @@
         </main>
     </div>
 
-    <footer class="border-top footer bg-white text-body-secondary">
+    <footer class="footer">
         <div class="container">
             &copy; 2026 - MvcHv - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
         </div>
