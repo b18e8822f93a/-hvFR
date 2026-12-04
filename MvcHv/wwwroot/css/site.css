@@ -1,3 +1,145 @@
+/* Theme shared with the -hvWB site (page2.css / colours.css) */
+:root {
+  --nhs-blue: #005eb8;
+  --nhs-dark-blue: #003087;
+  --nhs-light-blue: #41b6e6;
+  --nhs-green: rgb(0, 150, 57);
+  --nhs-warm-yellow: #fae100;
+  --nhs-white: #ffffff;
+  --nhs-pale-grey: #f0f4f5;
+  --nhs-dark-grey: #425563;
+  --nhs-mid-grey: #768692;
+  --text: #212b32;
+  --font-raleway: 'Raleway', sans-serif;
+
+  --bs-primary: var(--nhs-blue);
+  --bs-primary-rgb: 0, 94, 184;
+  --bs-success: var(--nhs-green);
+  --bs-success-rgb: 0, 150, 57;
+  --bs-link-color: var(--nhs-blue);
+  --bs-link-color-rgb: 0, 94, 184;
+  --bs-link-hover-color: var(--nhs-dark-blue);
+  --bs-link-hover-color-rgb: 0, 48, 135;
+  --bs-body-color: var(--text);
+  --bs-secondary-color: var(--nhs-dark-grey);
+}
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "Liberation Sans", sans-serif;
+  color: var(--text);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  color: var(--nhs-dark-blue);
+}
+
+.text-muted {
+  color: var(--nhs-dark-grey) !important;
+}
+
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background-color: var(--nhs-white);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .25);
+}
+
+.nav-brand {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  text-decoration: none;
+  font-family: var(--font-raleway);
+  color: var(--text);
+}
+
+.nav-brand .logo-box {
+  background: var(--nhs-blue);
+  color: var(--nhs-white);
+  font-weight: 900;
+  font-size: 1.1rem;
+  padding: .3rem .6rem;
+  border-radius: 4px;
+  letter-spacing: .5px;
+}
+
+.navbar .nav-link {
+  color: var(--nhs-dark-grey);
+  font-weight: 600;
+  letter-spacing: .5px;
+}
+
+.navbar .nav-link:hover,
+.navbar .nav-link:focus {
+  color: var(--nhs-blue);
+}
+
+.btn {
+  transition: transform .15s, box-shadow .15s;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .2);
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--nhs-blue);
+  --bs-btn-border-color: var(--nhs-blue);
+  --bs-btn-hover-bg: var(--nhs-dark-blue);
+  --bs-btn-hover-border-color: var(--nhs-dark-blue);
+  --bs-btn-active-bg: var(--nhs-dark-blue);
+  --bs-btn-active-border-color: var(--nhs-dark-blue);
+}
+
+.btn-success {
+  --bs-btn-bg: var(--nhs-green);
+  --bs-btn-border-color: var(--nhs-green);
+  --bs-btn-hover-bg: #007a2f;
+  --bs-btn-hover-border-color: #007a2f;
+  --bs-btn-active-bg: #007a2f;
+  --bs-btn-active-border-color: #007a2f;
+}
+
+.btn-warning {
+  --bs-btn-bg: var(--nhs-warm-yellow);
+  --bs-btn-border-color: var(--nhs-warm-yellow);
+  --bs-btn-hover-bg: #e0cb00;
+  --bs-btn-hover-border-color: #e0cb00;
+  --bs-btn-active-bg: #e0cb00;
+  --bs-btn-active-border-color: #e0cb00;
+}
+
+.card,
+.border.rounded {
+  border-color: #dde3e8 !important;
+  border-radius: 8px !important;
+}
+
+.bg-light {
+  background-color: var(--nhs-pale-grey) !important;
+}
+
+.table > thead th {
+  color: var(--nhs-dark-blue);
+  border-bottom-color: var(--nhs-blue);
+}
+
+footer.footer {
+  background: var(--nhs-dark-blue);
+  color: rgba(255, 255, 255, .7);
+}
+
+footer.footer a {
+  color: rgba(255, 255, 255, .65);
+  transition: color .2s;
+}
+
+footer.footer a:hover {
+  color: var(--nhs-white);
+}
+
 html {
   font-size: 14px;
 }
@@ -9,7 +151,7 @@ html {
 }
 
 .btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem var(--nhs-light-blue);
 }
 
 html {
@@ -28,4 +170,26 @@ body {
 
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
+}
+
+/* A narrower column keeps lines of text at a readable length. */
+.container {
+  max-width: 56rem;
+}
+
+h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
+  font-weight: 600;
+}
+
+.navbar .nav-link.active {
+  color: var(--nhs-blue);
+}
+
+.pre-line {
+  white-space: pre-line;
+}
+
+.prose {
+  white-space: pre-line;
+  line-height: 1.7;
 }
