@@ -51,8 +51,13 @@ For example, send:
 
 `topK` defaults to 5 and must be between 1 and 50. Omit `geography` or set it
 to null to search all geographies; otherwise it is an exact, case-sensitive
-file-attribute filter. This endpoint is separate from the existing Portal page
-search and does not change its response format.
+file-attribute filter. This endpoint is separate
+
+## Logging
+
+Serilog writes application and HTTP request logs to `MvcHv/logs/mvc-YYYYMMDD.log`,
+rolling daily and retaining the most recent 31 files by default. Configure minimum
+log levels in the `Serilog:MinimumLevel` section of `MvcHv/appsettings.json`.
 
 ## Build
 
