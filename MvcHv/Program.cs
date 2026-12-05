@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.DataProtection;
 using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -12,10 +13,22 @@ builder.Services.AddSerilog((services, configuration) => configuration
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+// Persist Data Protection keys so portal cookies survive restarts. Point this at shared storage when running multiple instances.
+builder.Services.AddDataProtection()
+    .SetApplicationName("MvcHv")
+    .PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(builder.Environment.ContentRootPath, "App_Data", "keys")));
 builder.Services.AddAuthentication("Portal").AddCookie("Portal", o =>
 {
     o.LoginPath = "/Portal/Account/Login";
     o.ExpireTimeSpan = TimeSpan.FromHours(8);
+    o.SlidingExpiration = false;
+    o.Cookie.Name = "Portal.Auth";
+    o.Cookie.HttpOnly = true;
+    o.Cookie.SameSite = SameSiteMode.Lax;
+    // The "http" launch profile serves plain HTTP, so only require Secure outside Development.
+    o.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
+        ? CookieSecurePolicy.SameAsRequest
+        : CookieSecurePolicy.Always;
 });
 builder.Services.AddHttpClient("BackendApi", client =>
 {

@@ -4,3 +4,5 @@ lib/
 bin/
 settings.json
 logs
+MvcHv/App_Data/keys/
+portal-audit.jsonl
