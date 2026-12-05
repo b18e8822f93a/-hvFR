@@ -12,6 +12,11 @@ builder.Services.AddSerilog((services, configuration) => configuration
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+builder.Services.AddAuthentication("Portal").AddCookie("Portal", o =>
+{
+    o.LoginPath = "/Portal/Account/Login";
+    o.ExpireTimeSpan = TimeSpan.FromHours(8);
+});
 builder.Services.AddHttpClient("BackendApi", client =>
 {
     var baseUrl = builder.Configuration["BackendApi:BaseUrl"] ?? "http://127.0.0.1:5000/";
@@ -44,15 +49,10 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseRouting();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
-
-app.MapControllerRoute(
-    name: "portal",
-    pattern: "Portal/{controller=Search}/{action=Index}/{id?}",
-    defaults: new { area = "Portal" })
-    .WithStaticAssets();
 
 app.MapControllerRoute(
     name: "default",

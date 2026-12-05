@@ -36,16 +36,23 @@
                         aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div id="main-nav" class="navbar-collapse collapse">
-                    <ul class="navbar-nav">
-                        @foreach (var link in links)
-                        {
-                            var isActive = (area ?? "") == link.Area && controller == link.Controller && action == link.Action;
-                            <li class="nav-item">
-                                <a class="nav-link@(isActive ? " active" : "")" aria-current="@(isActive ? "page" : null)"
-                                   asp-area="@link.Area" asp-controller="@link.Controller" asp-action="@link.Action">@link.Text</a>
-                            </li>
-                        }
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    <ul class="navbar-nav flex-grow-1">
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Demo" asp-action="Index">JSON Demo</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Answers" asp-action="Index">Saved Answer</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Answers" asp-action="SearchDemo">Search Demo</a>
+                        </li>
                     </ul>
                 </div>
             </div>
