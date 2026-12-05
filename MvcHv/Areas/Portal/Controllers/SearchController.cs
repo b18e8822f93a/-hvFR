@@ -73,6 +73,12 @@ public class SearchController : Controller
                 return BadRequest(new { error });
             }
 
+            var relevanceError = await request.Query.RelevanceErrorAsync(_configuration, client, _logger);
+            if (relevanceError is not null)
+            {
+                return BadRequest(new { error = relevanceError });
+            }
+
             using var response = await client.PostAsJsonAsync(
                 $"v1/vector_stores/{Uri.EscapeDataString(vectorStoreId)}/search", body);
             response.EnsureSuccessStatusCode();
