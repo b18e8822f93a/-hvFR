@@ -64,3 +64,39 @@ log levels in the `Serilog:MinimumLevel` section of `MvcHv/appsettings.json`.
 ```sh
 dotnet build MvcHv
 ```
+
+## Security
+
+Here is how sign-in works now, step by step.
+
+1. You enter your email
+
+The app checks that it ends in .nhs. If not, it rejects it.
+It makes a random 6-digit PIN and keeps it in memory for 10 minutes.
+The PIN is filed under a scrambled version of your email (the "user id"), not the email itself.
+2. The PIN is delivered
+
+If Azure Email is configured, the PIN is emailed to you.
+If not, and you're running locally in Development, the PIN is written to the console and log file. In any other environment, sign-in is refused.
+3. You enter the PIN
+
+The app scrambles your email the same way and looks up the PIN.
+You get 5 attempts. After that, or after 10 minutes, the PIN is thrown away.
+A correct PIN is deleted straight away, so it can't be used twice.
+4. You're signed in
+
+The app gives your browser a cookie called Portal.Auth. It holds only your scrambled user id.
+It's encrypted and signed with the keys in App_Data\keys, so nobody can read or fake it. It lasts 8 hours.
+5. Using the portal
+
+Your browser sends the cookie on every request.
+The app checks it, and if it's valid, lets you in. If not, it sends you back to the login page.
+Each action is recorded in the audit file with your user id, the time and the action, but not your email.
+6. Logout
+
+The cookie is deleted. The server keeps no session, so there's nothing else to clean up.
+The secrets
+
+The encryption keys in App_Data\keys (like the file you have open) protect the cookie. Anyone who gets them could forge a login, so keep them private.
+The scrambling uses a separate secret. That's Portal:UserIdKey, or user-id.key in the same folder if you haven't set it. It keeps user ids consistent, and it's what stops someone working out an email from an id.
+Only the keys let someone in, so the main security concern is keeping the key files private.

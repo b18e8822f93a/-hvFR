@@ -28,7 +28,7 @@ public class PinChallenge
 public class AuditEntry
 {
     public DateTime TimeUtc { get; set; }
-    public string Email { get; set; } = "";
+    public string UserId { get; set; } = "";
     public string Action { get; set; } = "";
 }
 
@@ -37,6 +37,26 @@ public static class PortalAuth
     private const int MaxAttempts = 5;
     private static readonly ConcurrentDictionary<string, PinChallenge> Challenges = new();
     private static readonly object AuditLock = new();
+    private static byte[] _userIdKey = [];
+
+    // The email address is only ever used transiently; everything stored or logged uses this keyed hash instead.
+    // Uses Portal:UserIdKey when configured, otherwise a random key persisted in keyDirectory.
+    public static void Configure(string? configuredKey, string keyDirectory)
+    {
+        if (!string.IsNullOrEmpty(configuredKey))
+        {
+            _userIdKey = System.Text.Encoding.UTF8.GetBytes(configuredKey);
+            return;
+        }
+
+        Directory.CreateDirectory(keyDirectory);
+        var path = Path.Combine(keyDirectory, "user-id.key");
+        if (!File.Exists(path)) File.WriteAllBytes(path, RandomNumberGenerator.GetBytes(32));
+        _userIdKey = File.ReadAllBytes(path);
+    }
+
+    public static string UserId(this string email) =>
+        Convert.ToHexString(HMACSHA256.HashData(_userIdKey, System.Text.Encoding.UTF8.GetBytes(email)))[..32];
 
     public static string Normalise(this string? email) => (email ?? "").Trim().ToLowerInvariant();
 
@@ -46,22 +66,23 @@ public static class PortalAuth
     public static string IssuePin(this string email)
     {
         var pin = RandomNumberGenerator.GetInt32(0, 1_000_000).ToString("D6");
-        Challenges[email] = new PinChallenge { Pin = pin, ExpiresUtc = DateTime.UtcNow.AddMinutes(10) };
+        Challenges[email.UserId()] = new PinChallenge { Pin = pin, ExpiresUtc = DateTime.UtcNow.AddMinutes(10) };
         return pin;
     }
 
     public static bool CheckPin(this string email, string? pin)
     {
-        if (!Challenges.TryGetValue(email, out var challenge)) return false;
+        var id = email.UserId();
+        if (!Challenges.TryGetValue(id, out var challenge)) return false;
         if (challenge.ExpiresUtc < DateTime.UtcNow || ++challenge.Attempts > MaxAttempts)
         {
-            Challenges.TryRemove(email, out _);
+            Challenges.TryRemove(id, out _);
             return false;
         }
         var ok = CryptographicOperations.FixedTimeEquals(
             System.Text.Encoding.UTF8.GetBytes(challenge.Pin),
             System.Text.Encoding.UTF8.GetBytes(pin?.Trim() ?? ""));
-        if (ok) Challenges.TryRemove(email, out _);
+        if (ok) Challenges.TryRemove(id, out _);
         return ok;
     }
 

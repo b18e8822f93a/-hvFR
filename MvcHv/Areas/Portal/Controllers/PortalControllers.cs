@@ -14,10 +14,13 @@ public class AccountController : Controller
 
     private readonly IConfiguration _config;
 
-    public AccountController(ILogger<AccountController> logger, IConfiguration config)
+    private readonly IWebHostEnvironment _env;
+
+    public AccountController(ILogger<AccountController> logger, IConfiguration config, IWebHostEnvironment env)
     {
         _logger = logger;
         _config = config;
+        _env = env;
     }
 
     [HttpGet]
@@ -35,7 +38,12 @@ public class AccountController : Controller
         var pin = email.IssuePin();
         if (!_config.SendPin(email, pin))
         {
-            _logger.LogWarning("Email not configured; PIN for {Email}: {Pin}", email, pin);
+            if (!_env.IsDevelopment())
+            {
+                _logger.LogError("Email is not configured; cannot send sign-in PIN.");
+                return View(new LoginViewModel { Email = model.Email, Error = "Sign-in is temporarily unavailable." });
+            }
+            _logger.LogWarning("Development only: email not configured; sign-in PIN is {Pin}", pin);
         }
         return View("Verify", new VerifyViewModel { Email = email });
     }
@@ -49,7 +57,7 @@ public class AccountController : Controller
             return View(new VerifyViewModel { Email = email, Error = "Invalid or expired PIN." });
         }
 
-        var identity = new ClaimsIdentity([new Claim(ClaimTypes.Email, email)], "Portal");
+        var identity = new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, email.UserId())], "Portal");
         HttpContext.SignInAsync("Portal", new ClaimsPrincipal(identity)).GetAwaiter().GetResult();
         return RedirectToAction("Index", "Home");
     }
@@ -66,13 +74,13 @@ public class PortalAuditAttribute : ActionFilterAttribute
 {
     public override void OnActionExecuting(ActionExecutingContext context)
     {
-        var email = context.HttpContext.User.FindFirstValue(ClaimTypes.Email) ?? "";
+        var userId = context.HttpContext.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "";
         var action = $"{context.RouteData.Values["controller"]}/{context.RouteData.Values["action"]}";
         var env = context.HttpContext.RequestServices.GetRequiredService<IWebHostEnvironment>();
         var logger = context.HttpContext.RequestServices.GetRequiredService<ILogger<PortalAuditAttribute>>();
 
-        new AuditEntry { TimeUtc = DateTime.UtcNow, Email = email, Action = action }.Record(env.ContentRootPath);
-        logger.LogInformation("Portal user {Email} called {Action}", email, action);
+        new AuditEntry { TimeUtc = DateTime.UtcNow,         UserId = userId, Action = action }.Record(env.ContentRootPath);
+                logger.LogInformation("Portal user {UserId} called {Action}", userId, action);
     }
 }
 

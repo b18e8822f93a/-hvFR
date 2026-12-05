@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.DataProtection;
+using MvcHv.Areas.Portal.Models;
 using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -17,6 +18,9 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddDataProtection()
     .SetApplicationName("MvcHv")
     .PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(builder.Environment.ContentRootPath, "App_Data", "keys")));
+PortalAuth.Configure(
+    builder.Configuration["Portal:UserIdKey"],
+    Path.Combine(builder.Environment.ContentRootPath, "App_Data", "keys"));
 builder.Services.AddAuthentication("Portal").AddCookie("Portal", o =>
 {
     o.LoginPath = "/Portal/Account/Login";

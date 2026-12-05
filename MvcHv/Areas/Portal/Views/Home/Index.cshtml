@@ -1,6 +1,6 @@
 @{ ViewData["Title"] = "Portal"; }
 <h1>Portal</h1>
-<p>Signed in as @User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value. Your actions on this page are logged.</p>
+<p>You are signed in. Your actions on this page are logged.</p>
 <form asp-area="Portal" asp-controller="Account" asp-action="Logout" method="post">
     <button class="btn btn-outline-secondary">Sign out</button>
 </form>
