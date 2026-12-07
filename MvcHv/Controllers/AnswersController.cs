@@ -23,11 +23,6 @@ public class AnswersController : Controller
         return View(LoadAnswer());
     }
 
-    public IActionResult SearchDemo()
-    {
-        return View(LoadAnswer());
-    }
-
     private AnswersViewModel LoadAnswer()
     {
         var filePath = Path.Combine(_environment.ContentRootPath, "App_Data", "answers.json");
