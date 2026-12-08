@@ -101,7 +101,7 @@ The app checks it, and if it's valid, lets you in. If not, it sends you back to 
 Each action is recorded in the audit file with your user id, the time and the action, but not your email.
 6. Logout
 
-The cookie is deleted. The server keeps no session, so there's nothing else to clean up.
+Use the Log out button in the portal sidebar. The cookie is deleted and you are returned to sign-in. The server keeps no session, so there's nothing else to clean up.
 The secrets
 
 The encryption keys in App_Data\keys (like the file you have open) protect the cookie. Anyone who gets them could forge a login, so keep them private.

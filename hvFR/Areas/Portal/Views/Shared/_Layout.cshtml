@@ -21,6 +21,12 @@
                 <span>Knowledge Portal</span>
             </div>
             @RenderBody()
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <form asp-area="Portal" asp-controller="Account" asp-action="Logout" method="post">
+                    <button class="portal-button portal-button-outline" type="submit">Log out</button>
+                </form>
+            }
         </main>
     </body>
 }
@@ -39,6 +45,12 @@ else
             </nav>
             <div class="portal-sidebar-footer">
                 <a asp-area="" asp-controller="Home" asp-action="Index">&larr; Back to site</a>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <form asp-area="Portal" asp-controller="Account" asp-action="Logout" method="post">
+                        <button class="portal-button portal-button-outline" type="submit">Log out</button>
+                    </form>
+                }
             </div>
         </aside>
 

@@ -97,6 +97,7 @@ body.portal {
 
 .portal-sidebar-footer { padding: 16px 24px; border-top: 1px solid var(--p-hairline); font-size: 14px; }
 .portal-sidebar-footer a { color: var(--p-body); }
+.portal-sidebar-footer form { margin-top: 16px; }
 
 .portal-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 

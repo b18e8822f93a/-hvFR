@@ -63,6 +63,8 @@ public class AccountController : Controller
     }
 
     [HttpPost]
+    [Authorize(AuthenticationSchemes = "Portal")]
+    [ValidateAntiForgeryToken]
     public IActionResult Logout()
     {
         HttpContext.SignOutAsync("Portal").GetAwaiter().GetResult();
