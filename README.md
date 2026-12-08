@@ -1,10 +1,13 @@
+# Instructions 
+
+- Ignore DANIEL.md
+
 # -hvFR
 
 An ASP.NET Core MVC page for exercising a separate JSON API.
 
 I have two projects one for testing out functionality and ASPNET MVC : MvcHV
 And one for production : hvFR
-
 
 ## Run locally
 
