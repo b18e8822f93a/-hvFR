@@ -1,0 +1,53 @@
+@model MvcHv.Models.AnswersViewModel
+@{
+    ViewData["Title"] = "Saved Answer";
+}
+
+<div class="container py-4">
+    <h1 class="h3 mb-3">Saved Answer</h1>
+    <p class="text-muted">
+        Saved @Model.SavedAt.ToString("g") using @Model.Model.
+    </p>
+
+    <section class="mb-4">
+        <h2 class="h5">Question</h2>
+        <p>@Model.Query</p>
+        <p class="text-muted">Filter: @Model.Filters.Key = @Model.Filters.Value</p>
+    </section>
+
+    <section class="mb-4">
+        <h2 class="h5">Answer</h2>
+        <div style="white-space: pre-line">@Model.Answer</div>
+    </section>
+
+    <section class="mb-4">
+        <h2 class="h5">Citations</h2>
+        @foreach (var citation in Model.Citations)
+        {
+            <div class="border rounded p-3 mb-2">
+                <strong>@citation.Attributes.Title</strong>
+                <div>@citation.Filename</div>
+                <small class="text-muted">
+                    Document @citation.Attributes.DocId, index @citation.Index,
+                    @citation.Attributes.Geography
+                </small>
+                <div><code>@citation.Attributes.SourceUrl</code></div>
+            </div>
+        }
+    </section>
+
+    <section>
+        <h2 class="h5">Retrieved Chunks</h2>
+        @foreach (var chunk in Model.Chunks)
+        {
+            <details class="border rounded p-3 mb-2">
+                <summary>
+                    Rank @chunk.Rank:
+                    <a href="@chunk.Attributes.SourceUrl" target="_blank" rel="noopener noreferrer">@chunk.Filename</a>
+                    (score @chunk.Score.ToString("0.0000"))
+                </summary>
+                <pre class="text-wrap mt-3">@chunk.Text</pre>
+            </details>
+        }
+    </section>
+</div>

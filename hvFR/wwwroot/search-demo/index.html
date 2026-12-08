@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Search Demo - MvcHv</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" />
+    <link rel="stylesheet" href="../lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="../css/site.css" />
+</head>
+<body>
+    <div class="container py-4">
+        <p><a href="../">&larr; Back to site</a></p>
+        <h1 class="h3 mb-3">Search Demo</h1>
+
+        <div class="mb-4">
+            <label for="demo-search-query" class="form-label">Search query</label>
+            <input id="demo-search-query"
+                   class="form-control"
+                   type="text"
+                   placeholder="Choose the suggested question"
+                   readonly />
+        </div>
+
+        <div class="form-check mb-4">
+            <input id="demo-search-streaming" class="form-check-input" type="checkbox" />
+            <label class="form-check-label" for="demo-search-streaming">
+                Simulate streaming answer and retrieved chunks
+            </label>
+        </div>
+
+        <div class="mb-4">
+            <h2 class="h5">Suggested question</h2>
+            <button id="demo-search-question"
+                    class="btn btn-outline-primary rounded-pill text-start"
+                    type="button"></button>
+        </div>
+
+        <p id="demo-search-status" role="status" aria-live="polite"></p>
+
+        <div id="demo-search-results" hidden>
+            <section class="mb-4">
+                <h2 class="h5">Answer</h2>
+                <div id="demo-search-answer" style="white-space: pre-line"></div>
+            </section>
+
+            <section>
+                <h2 class="h5">Retrieved chunks</h2>
+                <div id="demo-search-chunks"></div>
+            </section>
+        </div>
+    </div>
+
+    <script src="answers.js"></script>
+    <script>
+        const demo = window.SEARCH_DEMO_DATA[0];
+        const searchInput = document.getElementById('demo-search-query');
+        const questionButton = document.getElementById('demo-search-question');
+        const streamingCheckbox = document.getElementById('demo-search-streaming');
+        const status = document.getElementById('demo-search-status');
+        const results = document.getElementById('demo-search-results');
+        const answer = document.getElementById('demo-search-answer');
+        const chunksContainer = document.getElementById('demo-search-chunks');
+        const delay = milliseconds => new Promise(resolve => window.setTimeout(resolve, milliseconds));
+
+        questionButton.textContent = demo.query;
+
+        const chunks = demo.chunks.map(chunk => {
+            const details = document.createElement('details');
+            details.className = 'demo-search-chunk border rounded p-3 mb-2';
+            details.hidden = true;
+
+            const summary = document.createElement('summary');
+            const link = document.createElement('a');
+            link.href = chunk.attributes.source_url;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.textContent = chunk.filename;
+            summary.append(`Rank ${chunk.rank}: `, link, ` (score ${chunk.score.toFixed(4)})`);
+
+            const text = document.createElement('pre');
+            text.className = 'text-wrap mt-3';
+            text.textContent = chunk.text;
+
+            details.append(summary, text);
+            chunksContainer.appendChild(details);
+            return details;
+        });
+
+        async function streamAnswer(text) {
+            const characters = Array.from(text);
+
+            for (let index = 0; index < characters.length; index += 16) {
+                answer.textContent = characters.slice(0, index + 16).join('');
+                await delay(20);
+            }
+        }
+
+        async function revealChunks() {
+            for (const chunk of chunks) {
+                chunk.hidden = false;
+                await delay(180);
+            }
+        }
+
+        questionButton.addEventListener('click', async () => {
+            searchInput.value = demo.query;
+            results.hidden = true;
+            questionButton.disabled = true;
+            streamingCheckbox.disabled = true;
+            status.textContent = 'Searching...';
+
+            chunks.forEach(chunk => { chunk.hidden = true; });
+            answer.textContent = '';
+
+            if (streamingCheckbox.checked) {
+                await delay(300);
+                results.hidden = false;
+                status.textContent = 'Streaming answer and retrieved chunks...';
+                await Promise.all([streamAnswer(demo.answer), revealChunks()]);
+            } else {
+                await delay(700);
+                answer.textContent = demo.answer;
+                chunks.forEach(chunk => { chunk.hidden = false; });
+                results.hidden = false;
+            }
+
+            questionButton.disabled = false;
+            streamingCheckbox.disabled = false;
+            status.textContent = '';
+        });
+    </script>
+</body>
+</html>
