@@ -1,11 +1,17 @@
 @model LoginViewModel
-@{ ViewData["Title"] = "Portal sign in"; }
-<h1>Portal sign in</h1>
-<form asp-area="Portal" asp-controller="Account" asp-action="Login" method="post">
-    @if (Model.Error != null) { <div class="alert alert-danger">@Model.Error</div> }
-    <div class="mb-3">
-        <label asp-for="Email" class="form-label">NHS email address</label>
-        <input asp-for="Email" type="email" class="form-control" required />
-    </div>
-    <button class="btn btn-primary">Send PIN</button>
-</form>
+@{
+    ViewData["Title"] = "Portal sign in";
+    ViewData["Auth"] = true;
+}
+<section class="portal-card">
+    <h1>Portal sign in</h1>
+    <p>Enter your NHS email address and we'll send you a 6 digit PIN.</p>
+    <form asp-area="Portal" asp-controller="Account" asp-action="Login" method="post">
+        @if (Model.Error != null) { <div class="portal-alert" role="alert">@Model.Error</div> }
+        <div class="portal-field">
+            <label asp-for="Email">NHS email address</label>
+            <input asp-for="Email" type="email" required />
+        </div>
+        <button class="portal-button">Send PIN</button>
+    </form>
+</section>

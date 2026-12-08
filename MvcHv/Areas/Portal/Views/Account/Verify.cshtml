@@ -1,14 +1,21 @@
 @model VerifyViewModel
-@{ ViewData["Title"] = "Enter PIN"; }
-<h1>Enter your PIN</h1>
-<p>A 6 digit PIN was sent to @Model.Email.</p>
-<form asp-area="Portal" asp-controller="Account" asp-action="Verify" method="post">
-    @if (Model.Error != null) { <div class="alert alert-danger">@Model.Error</div> }
-    <input type="hidden" asp-for="Email" />
-    <div class="mb-3">
-        <label asp-for="Pin" class="form-label">PIN</label>
-        <input asp-for="Pin" class="form-control" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required />
-    </div>
-    <button class="btn btn-primary">Sign in</button>
-    <a asp-action="Login" class="btn btn-link">Start again</a>
-</form>
+@{
+    ViewData["Title"] = "Enter PIN";
+    ViewData["Auth"] = true;
+}
+<section class="portal-card">
+    <h1>Enter your PIN</h1>
+    <p>A 6 digit PIN was sent to @Model.Email.</p>
+    <form asp-area="Portal" asp-controller="Account" asp-action="Verify" method="post">
+        @if (Model.Error != null) { <div class="portal-alert" role="alert">@Model.Error</div> }
+        <input type="hidden" asp-for="Email" />
+        <div class="portal-field">
+            <label asp-for="Pin">PIN</label>
+            <input asp-for="Pin" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required />
+        </div>
+        <div class="portal-form-actions">
+            <button class="portal-button">Sign in</button>
+            <a asp-action="Login">Start again</a>
+        </div>
+    </form>
+</section>
