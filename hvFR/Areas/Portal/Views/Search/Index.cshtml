@@ -84,9 +84,14 @@
             try {
                 const response = await fetch('/Portal/Search/FollowUpQuestions', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
                     body: JSON.stringify({ query, chunks: excerpts })
                 });
+
+                if (response.status === 401) {
+                    window.location.href = '@Url.Action("Login", "Account", new { area = "Portal" })';
+                    return;
+                }
 
                 if (!response.ok) {
                     throw new Error(`Request failed (${response.status}).`);
@@ -162,9 +167,13 @@
 
                 const response = await fetch('/Portal/Search/VectorStoreQuery', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
                     body: JSON.stringify(requestBody)
                 });
+                if (response.status === 401) {
+                    window.location.href = '@Url.Action("Login", "Account", new { area = "Portal" })';
+                    return;
+                }
                 const data = await response.json();
 
                 if (!response.ok) {

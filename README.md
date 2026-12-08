@@ -98,6 +98,7 @@ It's encrypted and signed with the keys in App_Data\keys, so nobody can read or 
 
 Your browser sends the cookie on every request.
 The app checks it, and if it's valid, lets you in. If not, it sends you back to the login page.
+The Vector Search page and its search endpoints require sign-in too.
 Each action is recorded in the audit file with your user id, the time and the action, but not your email.
 6. Logout
 

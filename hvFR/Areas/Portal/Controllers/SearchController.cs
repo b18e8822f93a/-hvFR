@@ -6,7 +6,7 @@ using MvcHv.Models;
 namespace MvcHv.Areas.Portal.Controllers;
 
 [Area("Portal")]
-public class SearchController : Controller
+public class SearchController : PortalController
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
     {
