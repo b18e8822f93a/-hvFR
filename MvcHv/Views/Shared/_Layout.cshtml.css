@@ -7,21 +7,17 @@ a.navbar-brand {
   word-break: break-all;
 }
 
-a {
-  color: var(--nhs-blue);
-}
-
 .nav-pills .nav-link.active, .nav-pills .show > .nav-link {
   color: #fff;
-  background-color: var(--nhs-blue);
-  border-color: var(--nhs-blue);
+  background-color: var(--primary);
+  border-color: var(--primary);
 }
 
 .border-top {
-  border-top: 1px solid #e5e5e5;
+  border-top: 1px solid var(--hairline);
 }
 .border-bottom {
-  border-bottom: 1px solid #e5e5e5;
+  border-bottom: 1px solid var(--hairline);
 }
 
 button.accept-policy {

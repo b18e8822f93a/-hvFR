@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - MvcHv</title>
     <script type="importmap"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/MvcHv.styles.css" asp-append-version="true" />
@@ -52,10 +55,8 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" href="~/search-demo/index.html">Search Demo</a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="Portal" asp-controller="Home" asp-action="Index">Portal</a>
-                        </li>
                     </ul>
+                    <a class="btn btn-primary nav-cta" asp-area="Portal" asp-controller="Home" asp-action="Index">Portal</a>
                 </div>
             </div>
         </nav>
