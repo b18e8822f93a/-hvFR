@@ -82,7 +82,7 @@
             const excerpts = resultArray.map(result => (result.content || []).map(part => part.text).join('\n'));
 
             try {
-                const response = await fetch('/Portal/Search/FollowUpQuestions', {
+                const response = await fetch('/Search/FollowUpQuestions', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ query, chunks: excerpts })
@@ -160,7 +160,7 @@
                     requestBody.geography = geographyInput.value.trim();
                 }
 
-                const response = await fetch('/Portal/Search/VectorStoreQuery', {
+                const response = await fetch('/Search/VectorStoreQuery', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(requestBody)
