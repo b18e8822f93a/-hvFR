@@ -2,6 +2,10 @@
 
 An ASP.NET Core MVC page for exercising a separate JSON API.
 
+I have two projects one for testing out functionality and ASPNET MVC : MvcHV
+And one for production : hvFR
+
+
 ## Run locally
 
 The project targets .NET 11. Start the MVC app from the repository root:
