@@ -1,4 +1,3 @@
-using MvcHv.Extensions;
 using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -13,7 +12,6 @@ builder.Services.AddSerilog((services, configuration) => configuration
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
-builder.Services.AddPortalSecurity(builder.Configuration, builder.Environment);
 builder.Services.AddHttpClient("BackendApi", client =>
 {
     var baseUrl = builder.Configuration["BackendApi:BaseUrl"] ?? "http://127.0.0.1:5000/";
@@ -35,7 +33,6 @@ var app = builder.Build();
 
 // Configure the HTTP request pipeline.
 app.UseSerilogRequestLogging();
-app.UseSecurityPipeline();
 
 app.MapStaticAssets();
 
