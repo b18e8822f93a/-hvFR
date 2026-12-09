@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Knowledge Portal</title>
+    <title>@ViewData["Title"] - Portal</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" />
@@ -17,8 +17,8 @@
     <body class="portal portal-auth-page">
         <main class="portal-auth">
             <div class="portal-brand">
-                <span class="portal-brand-mark">K</span>
-                <span>Knowledge Portal</span>
+                <span class="portal-brand-mark">HV</span>
+                <span>Portal</span>
             </div>
             @RenderBody()
             @if (User.Identity?.IsAuthenticated == true)
@@ -35,8 +35,8 @@ else
     <body class="portal">
         <aside class="portal-sidebar">
             <div class="portal-brand">
-                <span class="portal-brand-mark">K</span>
-                <span>Knowledge Portal</span>
+                <span class="portal-brand-mark">HV</span>
+                <span>Portal</span>
             </div>
             <nav class="portal-nav" aria-label="Main">
                 <span class="portal-nav-heading">Workspace</span>
@@ -44,7 +44,6 @@ else
                 <a class="portal-nav-link @(controller == "Search" ? "active" : null)" asp-area="Portal" asp-controller="Search" asp-action="Index">Vector Search</a>
             </nav>
             <div class="portal-sidebar-footer">
-                <a asp-area="" asp-controller="Home" asp-action="Index">&larr; Back to site</a>
                 @if (User.Identity?.IsAuthenticated == true)
                 {
                     <form asp-area="Portal" asp-controller="Account" asp-action="Logout" method="post">
