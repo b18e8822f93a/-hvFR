@@ -1,0 +1,186 @@
+@{
+    ViewData["Title"] = "Ask Documents";
+}
+
+<div class="portal-page-header">
+    <h1>Ask Documents</h1>
+    <p>Ask a question about the document store. Answers use up to five sources from England.</p>
+</div>
+
+<section class="portal-card">
+    <form id="search-form" class="portal-search">
+        <div class="portal-field portal-search-query">
+            <label for="search-query">Question</label>
+            <textarea id="search-query" rows="3" placeholder="Ask a question about your documents" autocomplete="off" required></textarea>
+        </div>
+        <button id="search-submit" class="portal-button" type="submit">Ask</button>
+    </form>
+</section>
+
+<div id="search-status" class="portal-status" role="status" aria-live="polite" hidden></div>
+
+<div id="search-results" hidden>
+    <section class="portal-card">
+        <header class="portal-card-header">
+            <h2>Answer</h2>
+        </header>
+        <div id="search-answer" class="portal-answer"></div>
+        <div id="search-citations-section" hidden>
+            <h3>Cited files</h3>
+            <ul id="search-citations"></ul>
+        </div>
+    </section>
+
+    <section id="search-follow-ups-section" class="portal-card" hidden>
+        <header class="portal-card-header">
+            <h2>Related questions</h2>
+        </header>
+        <div id="search-follow-ups" class="portal-chips"></div>
+    </section>
+
+    <section class="portal-card">
+        <header class="portal-card-header">
+            <h2>Retrieved sources</h2>
+            <span id="search-count" class="portal-badge"></span>
+        </header>
+        <div id="search-chunks"></div>
+    </section>
+</div>
+
+@section Scripts {
+    <script>
+        const form = document.getElementById('search-form');
+        const queryInput = document.getElementById('search-query');
+        const submitButton = document.getElementById('search-submit');
+        const status = document.getElementById('search-status');
+        const results = document.getElementById('search-results');
+        const answer = document.getElementById('search-answer');
+        const citationsSection = document.getElementById('search-citations-section');
+        const citations = document.getElementById('search-citations');
+        const count = document.getElementById('search-count');
+        const chunks = document.getElementById('search-chunks');
+        const followUpsSection = document.getElementById('search-follow-ups-section');
+        const followUps = document.getElementById('search-follow-ups');
+        let latestSearch = 0;
+
+        function showStatus(message, isError) {
+            status.hidden = !message;
+            status.textContent = message;
+            status.classList.toggle('error', isError);
+        }
+
+        function renderFollowUp(question) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'portal-chip';
+            button.textContent = question;
+            button.addEventListener('click', () => {
+                queryInput.value = question;
+                form.requestSubmit();
+            });
+            return button;
+        }
+
+        async function loadFollowUps(search, question, answerText, resultChunks) {
+            try {
+                const response = await fetch('@Url.Action("FollowUpQuestions", "Search", new { area = "Portal" })', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                    body: JSON.stringify({ query: question, answer: answerText, chunks: resultChunks.map(chunk => chunk.text) })
+                });
+                if (response.status === 401) {
+                    window.location.href = '@Url.Action("Login", "Account", new { area = "Portal" })';
+                    return;
+                }
+                if (!response.ok) {
+                    throw new Error(`Request failed (${response.status}).`);
+                }
+
+                const data = await response.json();
+                if (search === latestSearch && data.questions.length > 0) {
+                    followUps.replaceChildren(...data.questions.map(renderFollowUp));
+                    followUpsSection.hidden = false;
+                }
+            } catch (error) {
+                console.warn(`Could not load related questions: ${error.message}`);
+            }
+        }
+
+        function renderResult(chunk) {
+            const article = document.createElement('article');
+            article.className = 'portal-chunk';
+
+            const header = document.createElement('div');
+            const rank = document.createElement('span');
+            rank.className = 'portal-rank';
+            rank.textContent = `#${chunk.rank}`;
+
+            const file = document.createElement('strong');
+            file.style.marginLeft = '10px';
+            file.textContent = chunk.filename || chunk.fileId;
+
+            const score = document.createElement('span');
+            score.className = 'portal-score';
+            score.style.marginLeft = '10px';
+            score.textContent = typeof chunk.score === 'number' ? `score ${chunk.score.toFixed(4)}` : 'score unavailable';
+
+            header.append(rank, file, score);
+            const text = document.createElement('pre');
+            text.textContent = chunk.text;
+            article.append(header, text);
+            return article;
+        }
+
+        form.addEventListener('submit', async event => {
+            event.preventDefault();
+            const question = queryInput.value.trim();
+            if (!question) {
+                showStatus('A question is required.', true);
+                return;
+            }
+
+            const search = ++latestSearch;
+            results.hidden = true;
+            followUpsSection.hidden = true;
+            followUps.replaceChildren();
+            submitButton.disabled = true;
+            showStatus('Searching documents and preparing an answer...', false);
+
+            try {
+                const response = await fetch('@Url.Action("Ask", "Search", new { area = "Portal" })', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                    body: JSON.stringify({ question })
+                });
+                if (response.status === 401) {
+                    window.location.href = '@Url.Action("Login", "Account", new { area = "Portal" })';
+                    return;
+                }
+
+                const data = await response.json();
+                if (!response.ok) {
+                    throw new Error(data.error || data.title || `Request failed (${response.status}).`);
+                }
+
+                answer.textContent = data.answer;
+                citations.replaceChildren(...data.citations.map(citation => {
+                    const item = document.createElement('li');
+                    item.textContent = citation.filename || citation.fileId;
+                    return item;
+                }));
+                citationsSection.hidden = data.citations.length === 0;
+                count.textContent = `${data.chunks.length} results`;
+                chunks.replaceChildren(...data.chunks.map(renderResult));
+                results.hidden = false;
+                showStatus('', false);
+                if (data.chunks.length > 0) {
+                    loadFollowUps(search, question, data.answer, data.chunks);
+                }
+            } catch (error) {
+                showStatus(`Search failed: ${error.message}`, true);
+            } finally {
+                submitButton.disabled = false;
+            }
+        });
+    </script>
+}

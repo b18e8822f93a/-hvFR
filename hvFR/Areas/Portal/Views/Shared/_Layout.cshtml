@@ -11,6 +11,7 @@
 </head>
 @{
     var controller = ViewContext.RouteData.Values["controller"] as string;
+    var action = ViewContext.RouteData.Values["action"] as string;
 }
 @if (ViewData["Auth"] is true)
 {
@@ -41,7 +42,8 @@ else
             <nav class="portal-nav" aria-label="Main">
                 <span class="portal-nav-heading">Workspace</span>
                 <a class="portal-nav-link @(controller == "Home" ? "active" : null)" asp-area="Portal" asp-controller="Home" asp-action="Index">Overview</a>
-                <a class="portal-nav-link @(controller == "Search" ? "active" : null)" asp-area="Portal" asp-controller="Search" asp-action="Index">Vector Search</a>
+                <a class="portal-nav-link @(controller == "Search" && action == "Index" ? "active" : null)" asp-area="Portal" asp-controller="Search" asp-action="Index">Vector Search</a>
+                <a class="portal-nav-link @(controller == "Search" && action == "AskIndex" ? "active" : null)" asp-area="Portal" asp-controller="Search" asp-action="AskIndex">Ask Documents</a>
             </nav>
             <div class="portal-sidebar-footer">
                 @if (User.Identity?.IsAuthenticated == true)

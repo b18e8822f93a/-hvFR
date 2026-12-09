@@ -46,7 +46,8 @@ as a `502 Bad Gateway` response.
 ## Direct vector store search
 
 In the `hvFR` project, authenticated portal users can also call
-`POST /Portal/Search/Ask` with `{"question":"..."}`. It uses the OpenAI
+`POST /Portal/Search/Ask` with `{"question":"..."}`, or use the Ask Documents
+page at `/Portal/Search/AskIndex`. It uses the OpenAI
 Responses API with file search, limited to five results with `geography`
 equal to `England`, and returns an `AnswersViewModel` containing the answer,
 file citations and retrieved chunks. `savedAt` is the OpenAI response creation

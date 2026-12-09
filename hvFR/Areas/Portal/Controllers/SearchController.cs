@@ -35,6 +35,12 @@ public class SearchController : PortalController
         return View();
     }
 
+    [HttpGet]
+    public IActionResult AskIndex()
+    {
+        return View("Ask");
+    }
+
     [HttpPost]
     public async Task<IActionResult> VectorStoreQuery([FromBody] SearchApiRequest request)
     {
