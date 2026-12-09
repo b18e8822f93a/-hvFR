@@ -120,33 +120,72 @@ public class SearchController : PortalController
     }
 
     [HttpPost]
-    public async Task<IActionResult> Query([FromBody] SearchApiRequest request)
+    [ProducesResponseType(typeof(AnswersViewModel), StatusCodes.Status200OK)]
+    public async Task<IActionResult> Ask([FromBody] AskDocumentsRequest request, CancellationToken cancellationToken)
     {
-        if (request is null || string.IsNullOrWhiteSpace(request.Query) || request.TopK < 1)
+        if (request is null || string.IsNullOrWhiteSpace(request.Question))
         {
-            return BadRequest(new { error = "A query is required and TopK must be at least 1." });
+            return BadRequest(new { error = "A question is required." });
+        }
+
+        var vectorStoreId = _configuration["OpenAi:VectorStoreId"] ?? _configuration["VECTOR_STORE_ID"];
+        var client = _httpClientFactory.CreateClient("OpenAi");
+        if (string.IsNullOrWhiteSpace(vectorStoreId) ||
+            string.IsNullOrWhiteSpace(client.DefaultRequestHeaders.Authorization?.Parameter))
+        {
+            _logger.LogError("OpenAI API key or vector store ID is not configured.");
+            return StatusCode(StatusCodes.Status500InternalServerError, new
+            {
+                error = "OpenAI API key or vector store ID is not configured."
+            });
         }
 
         try
         {
-            var client = _httpClientFactory.CreateClient("BackendApi");
-            var response = await client.PostAsJsonAsync("api/openai/vector-store/search", new
+            var error = await request.Question.ModerationErrorAsync(_environment, client, _logger, cancellationToken);
+            if (error is not null)
             {
-                query = request.Query,
-                top_k = request.TopK
-            });
-            response.EnsureSuccessStatusCode();
-            var answer = await response.Content.ReadFromJsonAsync<AnswersViewModel>(JsonOptions);
+                return BadRequest(new { error });
+            }
 
-            return Json(answer ?? new AnswersViewModel());
+            var relevanceError = await request.Question.RelevanceErrorAsync(_configuration, client, _logger, cancellationToken);
+            if (relevanceError is not null)
+            {
+                return BadRequest(new { error = relevanceError });
+            }
+
+            var model = _configuration["OpenAi:Model"] ?? "gpt-4.1";
+            using var response = await client.PostAsJsonAsync("v1/responses", new
+            {
+                model,
+                input = request.Question,
+                instructions = """
+                    Answer using the retrieved documents and cite the supporting files.
+                    If the documents do not answer the question, say so.
+                    """,
+                tool_choice = "required",
+                tools = new[]
+                {
+                    new
+                    {
+                        type = "file_search",
+                        vector_store_ids = new[] { vectorStoreId },
+                        max_num_results = 5,
+                        filters = new { type = "eq", key = "geography", value = "England" }
+                    }
+                },
+                include = new[] { "file_search_call.results" }
+            }, cancellationToken);
+            response.EnsureSuccessStatusCode();
+
+            var result = await response.Content.ReadFromJsonAsync<OpenAiDocumentResponse>(
+                JsonOptions, cancellationToken);
+            return Json(result.ToAnswer(request.Question, vectorStoreId));
         }
         catch (Exception exception) when (exception is HttpRequestException or JsonException)
         {
-            _logger.LogError(exception, "Backend API request failed.");
-            return StatusCode(StatusCodes.Status502BadGateway, new
-            {
-                error = "The backend API request failed. Check that the API is running and configured correctly."
-            });
+            _logger.LogError(exception, "OpenAI document answer request failed.");
+            return StatusCode(StatusCodes.Status502BadGateway, new { error = "The document answer request failed." });
         }
     }
 }

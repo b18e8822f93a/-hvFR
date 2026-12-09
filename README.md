@@ -45,6 +45,15 @@ as a `502 Bad Gateway` response.
 
 ## Direct vector store search
 
+In the `hvFR` project, authenticated portal users can also call
+`POST /Portal/Search/Ask` with `{"question":"..."}`. It uses the OpenAI
+Responses API with file search, limited to five results with `geography`
+equal to `England`, and returns an `AnswersViewModel` containing the answer,
+file citations and retrieved chunks. `savedAt` is the OpenAI response creation
+time; the endpoint does not save the answer locally. Set `OpenAi:Model` (or
+`OpenAi__Model`) to override the default `gpt-4.1`. The endpoint applies the
+same moderation and relevance checks as direct vector search.
+
 `POST /Portal/Search/VectorStoreQuery` searches OpenAI directly and returns the
 raw JSON response. Configure the API key with `OpenAi__ApiKey` or
 `OPENAI_API_KEY`, and the vector store ID with `OpenAi__VectorStoreId` or

@@ -11,11 +11,12 @@ public static class ModerationExtensions
             .Any(word => badWords.Contains(word, StringComparer.OrdinalIgnoreCase));
 
     public static async Task<string?> ModerationErrorAsync(
-        this string text, IWebHostEnvironment environment, HttpClient client, ILogger logger)
+        this string text, IWebHostEnvironment environment, HttpClient client, ILogger logger,
+        CancellationToken cancellationToken = default)
     {
         logger.LogInformation("ModerationErrorAsync started.");
         var badWordsPath = Path.Combine(environment.ContentRootPath, "App_Data", "badwords.json");
-        var badWords = JsonSerializer.Deserialize<string[]>(await File.ReadAllTextAsync(badWordsPath)) ?? [];
+        var badWords = JsonSerializer.Deserialize<string[]>(await File.ReadAllTextAsync(badWordsPath, cancellationToken)) ?? [];
         if (text.ContainsBadWord(badWords))
         {
             logger.LogInformation("ModerationErrorAsync rejected a query containing a bad word.");
@@ -23,9 +24,9 @@ public static class ModerationExtensions
         }
 
         using var moderation = await client.PostAsJsonAsync(
-            "v1/moderations", new { model = "omni-moderation-latest", input = text });
+            "v1/moderations", new { model = "omni-moderation-latest", input = text }, cancellationToken);
         moderation.EnsureSuccessStatusCode();
-        var result = await moderation.Content.ReadFromJsonAsync<ModerationResponse>();
+        var result = await moderation.Content.ReadFromJsonAsync<ModerationResponse>(cancellationToken);
         var flagged = result?.Results.Any(item => item.Flagged) == true;
         var categories = result?.Results
             .SelectMany(item => item.Categories)

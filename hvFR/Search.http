@@ -1,0 +1,9 @@
+@baseUrl = http://localhost:5185
+
+### Requires an authenticated Portal session
+POST {{baseUrl}}/Portal/Search/Ask
+Content-Type: application/json
+
+{
+  "question": "When should the postnatal home visit take place?"
+}

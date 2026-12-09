@@ -39,7 +39,8 @@ public static class RelevanceExtensions
 
     // Returns an error message when the query is outside the domain, otherwise null.
     public static async Task<string?> RelevanceErrorAsync(
-        this string text, IConfiguration configuration, HttpClient client, ILogger logger)
+        this string text, IConfiguration configuration, HttpClient client, ILogger logger,
+        CancellationToken cancellationToken = default)
     {
         var model = configuration["OpenAi:RelevanceModel"] ?? "gpt-6-luna";
         var threshold = double.TryParse(
@@ -55,9 +56,9 @@ public static class RelevanceExtensions
             {
                 new { type = "predicate", name = QuestionName, instructions = Instructions }
             }
-        });
+        }, cancellationToken);
         response.EnsureSuccessStatusCode();
-        var decision = await response.Content.ReadFromJsonAsync<DecisionResponse>();
+        var decision = await response.Content.ReadFromJsonAsync<DecisionResponse>(cancellationToken);
         var answer = decision?.Answers.FirstOrDefault(item => item.Name == QuestionName)
             ?? decision?.Answers.FirstOrDefault();
 
