@@ -1,10 +1,10 @@
 @{
-    ViewData["Title"] = "Test relevance check";
+    ViewData["Title"] = "Test moderation";
 }
 
-<h1>Test relevance check</h1>
+<h1>Test moderation</h1>
 
-<form id="relevance-form">
+<form id="moderation-form">
     <div class="mb-3">
         <label for="query" class="form-label">Query</label>
         <input id="query" name="query" type="text" class="form-control" required />
@@ -16,7 +16,7 @@
 
 @section Scripts {
     <script>
-        const form = document.getElementById('relevance-form');
+        const form = document.getElementById('moderation-form');
         const result = document.getElementById('result');
 
         form.addEventListener('submit', async event => {
@@ -24,15 +24,16 @@
             result.textContent = 'Checking...';
 
             try {
-                const response = await fetch('/Home/TestRelevance', {
+                const response = await fetch('@Url.Action("TestModeration", "Home", new { area = "Sandbox" })', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ query: document.getElementById('query').value })
                 });
-                const data = await response.json();
+                const contentType = response.headers.get('content-type') || '';
+                const data = contentType.includes('application/json') ? await response.json() : null;
                 result.textContent = response.ok
-                    ? 'Relevant: this question is valid for the domain.'
-                    : (data.error || data.title || `Request failed (${response.status}).`);
+                    ? 'The query passed moderation.'
+                    : (data?.error || data?.title || `Request failed (${response.status}).`);
             } catch (error) {
                 result.textContent = `Request failed: ${error.message}`;
             }
