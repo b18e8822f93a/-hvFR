@@ -40,9 +40,19 @@ app.UseSecurityPipeline();
 app.MapStaticAssets();
 
 app.MapControllerRoute(
-    name: "areas",
-    pattern: "{area:exists}/{controller=Home}/{action=Index}/{id?}")
+    name: "portal",
+    pattern: "Portal/{controller=Home}/{action=Index}/{id?}",
+    defaults: new { area = "Portal" })
     .WithStaticAssets();
+
+if (app.Environment.IsDevelopment())
+{
+    app.MapControllerRoute(
+        name: "sandbox",
+        pattern: "Sandbox/{controller=Home}/{action=Index}/{id?}",
+        defaults: new { area = "Sandbox" })
+        .WithStaticAssets();
+}
 
 app.MapControllerRoute(
     name: "default",
