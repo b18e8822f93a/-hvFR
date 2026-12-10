@@ -75,13 +75,7 @@ public class HomeController : Controller
 
         try
         {
-            var error = await request.Query.ModerationErrorAsync(
-                _environment, _httpClientFactory.CreateClient("OpenAi"), _logger);
-            if (error is not null)
-            {
-                return BadRequest(new { error });
-            }
-
+          
             var client = _httpClientFactory.CreateClient("BackendApi");
             var response = await client.PostAsJsonAsync("api/search", new
             {
@@ -118,5 +112,40 @@ public class HomeController : Controller
     public IActionResult Error()
     {
         return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+    }
+ private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower
+    };
+
+     [HttpPost]
+    public async Task<IActionResult> Query([FromBody] SearchApiRequest request)
+    {
+        if (request is null || string.IsNullOrWhiteSpace(request.Query) || request.TopK < 1)
+        {
+            return BadRequest(new { error = "A query is required and TopK must be at least 1." });
+        }
+
+        try
+        {
+            var client = _httpClientFactory.CreateClient("BackendApi");
+            var response = await client.PostAsJsonAsync("api/openai/vector-store/search", new
+            {
+                query = request.Query,
+                top_k = request.TopK
+            });
+            response.EnsureSuccessStatusCode();
+            var answer = await response.Content.ReadFromJsonAsync<AnswersViewModel>(JsonOptions);
+
+            return Json(answer ?? new AnswersViewModel());
+        }
+        catch (Exception exception) when (exception is HttpRequestException or JsonException)
+        {
+            _logger.LogError(exception, "Backend API request failed.");
+            return StatusCode(StatusCodes.Status502BadGateway, new
+            {
+                error = "The backend API request failed. Check that the API is running and configured correctly."
+            });
+        }
     }
 }
