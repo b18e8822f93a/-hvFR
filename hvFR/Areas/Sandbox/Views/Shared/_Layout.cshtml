@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Sandbox</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" />
+    <link rel="stylesheet" href="~/css/portal.css" asp-append-version="true" />
+</head>
+@{
+    var controller = ViewContext.RouteData.Values["controller"] as string;
+    var action = ViewContext.RouteData.Values["action"] as string;
+}
+
+<body class="portal">
+    <aside class="portal-sidebar">
+        <div class="portal-brand">
+            <span class="portal-brand-mark">HV</span>
+            <span>Sandbox</span>
+        </div>
+        <nav class="portal-nav" aria-label="Main">
+            <span class="portal-nav-heading">Workspace</span>
+            <a class="portal-nav-link @(controller == "Home" && action == "Index" ? "active" : null)" asp-area="Sandbox" asp-controller="Home" asp-action="Index">Overview</a>
+            <a class="portal-nav-link @(controller == "Home" && action == "TestRelevance" ? "active" : null)" asp-area="Sandbox" asp-controller="Home" asp-action="TestRelevance">Test Relevance</a>
+        </nav>
+       
+    </aside>
+
+    <div class="portal-main">
+        <header class="portal-topbar">
+            <nav class="portal-breadcrumb" aria-label="Breadcrumb">
+                <span>Portal</span>
+                <span aria-hidden="true">/</span>
+                <strong>@ViewData["Title"]</strong>
+            </nav>
+            <span class="portal-badge">Production</span>
+        </header>
+
+        <main class="portal-content">
+            @RenderBody()
+        </main>
+    </div>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+
+</html>

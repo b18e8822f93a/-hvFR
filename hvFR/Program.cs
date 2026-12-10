@@ -14,11 +14,7 @@ builder.Services.AddSerilog((services, configuration) => configuration
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 builder.Services.AddPortalSecurity(builder.Configuration, builder.Environment);
-builder.Services.AddHttpClient("BackendApi", client =>
-{
-    var baseUrl = builder.Configuration["BackendApi:BaseUrl"] ?? "http://127.0.0.1:5000/";
-    client.BaseAddress = new Uri(baseUrl);
-});
+
 
 builder.Services.AddHttpClient("OpenAi", client =>
 {
