@@ -83,13 +83,13 @@
 
         async function loadFollowUps(search, question, answerText, resultChunks) {
             try {
-                const response = await fetch('@Url.Action("FollowUpQuestions", "Search", new { area = "Portal" })', {
+                const response = await fetch('@Url.Action("FollowUpQuestions", "Search", new { area = "" })', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
                     body: JSON.stringify({ query: question, answer: answerText, chunks: resultChunks.map(chunk => chunk.text) })
                 });
                 if (response.status === 401) {
-                    window.location.href = '@Url.Action("Login", "Account", new { area = "Portal" })';
+                    window.location.href = '@Url.Action("Login", "Account", new { area = "" })';
                     return;
                 }
                 if (!response.ok) {
@@ -147,13 +147,13 @@
             showStatus('Searching documents and preparing an answer...', false);
 
             try {
-                const response = await fetch('@Url.Action("Ask", "Search", new { area = "Portal" })', {
+                const response = await fetch('@Url.Action("Ask", "Search", new { area = "" })', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
                     body: JSON.stringify({ question })
                 });
                 if (response.status === 401) {
-                    window.location.href = '@Url.Action("Login", "Account", new { area = "Portal" })';
+                    window.location.href = '@Url.Action("Login", "Account", new { area = "" })';
                     return;
                 }
 

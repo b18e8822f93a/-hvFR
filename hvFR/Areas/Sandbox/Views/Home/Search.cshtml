@@ -89,7 +89,7 @@
                 });
 
                 if (response.status === 401) {
-                    window.location.href = '@Url.Action("Login", "Account", new { area = "Portal" })';
+                    window.location.href = '@Url.Action("Login", "Account", new { area = "" })';
                     return;
                 }
 
@@ -171,7 +171,7 @@
                     body: JSON.stringify(requestBody)
                 });
                 if (response.status === 401) {
-                    window.location.href = '@Url.Action("Login", "Account", new { area = "Portal" })';
+                    window.location.href = '@Url.Action("Login", "Account", new { area = "" })';
                     return;
                 }
                 const data = await response.json();

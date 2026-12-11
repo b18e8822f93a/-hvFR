@@ -38,10 +38,10 @@ app.MapStaticAssets();
 
 if (app.Environment.IsDevelopment())
 {
-    app.MapControllerRoute(
+    app.MapAreaControllerRoute(
         name: "sandbox",
-        pattern: "Sandbox/{controller=Home}/{action=Index}/{id?}",
-        defaults: new { area = "Sandbox" })
+        areaName: "Sandbox",
+        pattern: "Sandbox/{controller=Home}/{action=Index}/{id?}")
         .WithStaticAssets();
 }
 

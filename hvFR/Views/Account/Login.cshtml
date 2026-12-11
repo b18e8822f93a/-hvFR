@@ -6,7 +6,7 @@
 <section class="portal-card">
     <h1>Portal sign in</h1>
     <p>Enter your NHS email address and we'll send you a 6 digit PIN.</p>
-    <form asp-area="Portal" asp-controller="Account" asp-action="Login" method="post">
+    <form asp-area="" asp-controller="Account" asp-action="Login" method="post">
         @if (Model.Error != null) { <div class="portal-alert" role="alert">@Model.Error</div> }
         <div class="portal-field">
             <label asp-for="Email">NHS email address</label>
