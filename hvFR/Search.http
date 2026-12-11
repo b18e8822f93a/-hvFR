@@ -1,7 +1,7 @@
 @baseUrl = http://localhost:5185
 
 ### Requires an authenticated Portal session
-POST {{baseUrl}}/Portal/Search/Ask
+POST {{baseUrl}}/Search/Ask
 Content-Type: application/json
 
 {
