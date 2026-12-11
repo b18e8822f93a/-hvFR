@@ -1,0 +1,11 @@
+@baseUrl = http://localhost:5185
+
+### Requires an authenticated Portal session
+
+POST {{baseUrl}}/Sandbox/Home/Search
+Content-Type: application/json
+
+{
+  "TopK" :2,
+  "Query": "When should the postnatal home visit take place?"
+}

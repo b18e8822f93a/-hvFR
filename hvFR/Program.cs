@@ -36,14 +36,14 @@ app.UseSecurityPipeline();
 app.MapStaticAssets();
 
 
-// if (app.Environment.IsDevelopment())
-// {
-//     app.MapControllerRoute(
-//         name: "sandbox",
-//         pattern: "Sandbox/{controller=Home}/{action=Index}/{id?}",
-//         defaults: new { area = "Sandbox" })
-//         .WithStaticAssets();
-// }
+if (app.Environment.IsDevelopment())
+{
+    app.MapControllerRoute(
+        name: "sandbox",
+        pattern: "Sandbox/{controller=Home}/{action=Index}/{id?}",
+        defaults: new { area = "Sandbox" })
+        .WithStaticAssets();
+}
 
 app.MapControllerRoute(
     name: "default",
