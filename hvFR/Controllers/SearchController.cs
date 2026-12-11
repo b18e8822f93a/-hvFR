@@ -3,9 +3,8 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 using MvcHv.Models;
 
-namespace MvcHv.Areas.Portal.Controllers;
+namespace MvcHv.Controllers;
 
-[Area("Portal")]
 public class SearchController : PortalController
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)

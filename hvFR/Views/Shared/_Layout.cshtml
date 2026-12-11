@@ -24,7 +24,7 @@
             @RenderBody()
             @if (User.Identity?.IsAuthenticated == true)
             {
-                <form asp-area="Portal" asp-controller="Account" asp-action="Logout" method="post">
+                <form asp-controller="Account" asp-action="Logout" method="post">
                     <button class="portal-button portal-button-outline" type="submit">Log out</button>
                 </form>
             }
@@ -41,13 +41,13 @@ else
             </div>
             <nav class="portal-nav" aria-label="Main">
                 <span class="portal-nav-heading">Workspace</span>
-                <a class="portal-nav-link @(controller == "Home" ? "active" : null)" asp-area="Portal" asp-controller="Home" asp-action="Index">Overview</a>
-                         <a class="portal-nav-link @(controller == "Search" && action == "AskIndex" ? "active" : null)" asp-area="Portal" asp-controller="Search" asp-action="AskIndex">Ask Documents</a>
+                <a class="portal-nav-link @(controller == "Home" ? "active" : null)" asp-controller="Home" asp-action="Index">Overview</a>
+                <a class="portal-nav-link @(controller == "Search" && action == "AskIndex" ? "active" : null)" asp-controller="Search" asp-action="AskIndex">Ask Documents</a>
             </nav>
             <div class="portal-sidebar-footer">
                 @if (User.Identity?.IsAuthenticated == true)
                 {
-                    <form asp-area="Portal" asp-controller="Account" asp-action="Logout" method="post">
+                    <form asp-controller="Account" asp-action="Logout" method="post">
                         <button class="portal-button portal-button-outline" type="submit">Log out</button>
                     </form>
                 }

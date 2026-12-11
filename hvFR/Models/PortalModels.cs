@@ -3,7 +3,7 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using Azure.Communication.Email;
 
-namespace MvcHv.Areas.Portal.Models;
+namespace MvcHv.Models;
 
 public class LoginViewModel
 {

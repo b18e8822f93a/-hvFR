@@ -3,11 +3,10 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
-using MvcHv.Areas.Portal.Models;
+using MvcHv.Models;
 
-namespace MvcHv.Areas.Portal.Controllers;
+namespace MvcHv.Controllers;
 
-[Area("Portal")]
 public class AccountController : Controller
 {
     private readonly ILogger<AccountController> _logger;

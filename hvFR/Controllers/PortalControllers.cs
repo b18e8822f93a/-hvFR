@@ -3,9 +3,9 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
-using MvcHv.Areas.Portal.Models;
+using MvcHv.Models;
 
-namespace MvcHv.Areas.Portal.Controllers;
+namespace MvcHv.Controllers;
 
 public class PortalAuditAttribute : ActionFilterAttribute
 {
@@ -21,7 +21,6 @@ public class PortalAuditAttribute : ActionFilterAttribute
     }
 }
 
-[Area("Portal")]
 [Authorize(AuthenticationSchemes = "Portal")]
 [PortalAudit]
 public abstract class PortalController : Controller { }

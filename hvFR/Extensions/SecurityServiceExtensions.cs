@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.DataProtection;
-using MvcHv.Areas.Portal.Models;
+using MvcHv.Models;
 
 namespace MvcHv.Extensions;
 
@@ -21,7 +21,7 @@ public static class SecurityServiceExtensions
 
         services.AddAuthentication("Portal").AddCookie("Portal", o =>
         {
-            o.LoginPath = "/Portal/Account/Login";
+            o.LoginPath = "/Account/Login";
             o.ExpireTimeSpan = TimeSpan.FromHours(8);
             o.SlidingExpiration = false;
             o.Cookie.Name = "Portal.Auth";
