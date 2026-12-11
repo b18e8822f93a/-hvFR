@@ -36,7 +36,7 @@ public class SearchController : PortalController
     }
 
     [HttpGet]
-    public IActionResult AskIndex()
+    public IActionResult Ask()
     {
         return View("Ask");
     }
