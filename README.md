@@ -88,7 +88,11 @@ Here is how sign-in works now, step by step.
 
 1. You enter your email
 
-The app checks that it ends in .nhs. If not, it rejects it.
+The app checks that it ends in .nhs. If not, it rejects it. To allow other
+email domains (for example to test the live site), set `Portal:RequireNhsEmail`
+to `false`, or `Portal__RequireNhsEmail=false` as an environment variable or
+Azure App Service app setting. The default is `true`; remove the override when
+testing is finished.
 It makes a random 6-digit PIN and keeps it in memory for 10 minutes.
 The PIN is filed under a scrambled version of your email (the "user id"), not the email itself.
 2. The PIN is delivered

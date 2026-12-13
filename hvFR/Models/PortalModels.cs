@@ -5,10 +5,16 @@ using Azure.Communication.Email;
 
 namespace MvcHv.Models;
 
+public class PortalOptions
+{
+    public bool RequireNhsEmail { get; set; } = true;
+}
+
 public class LoginViewModel
 {
     public string Email { get; set; } = "";
     public string? Error { get; set; }
+    public bool RequireNhsEmail { get; set; } = true;
 }
 
 public class VerifyViewModel

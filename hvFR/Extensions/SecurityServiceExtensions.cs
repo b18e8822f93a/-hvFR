@@ -17,6 +17,8 @@ public static class SecurityServiceExtensions
             .SetApplicationName("MvcHv")
             .PersistKeysToFileSystem(new DirectoryInfo(keysPath));
 
+        services.Configure<PortalOptions>(configuration.GetSection("Portal"));
+
         PortalAuth.Configure(configuration["Portal:UserIdKey"], keysPath);
 
         services.AddAuthentication("Portal").AddCookie("Portal", o =>

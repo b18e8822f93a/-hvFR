@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.Extensions.Options;
 using MvcHv.Models;
 
 namespace MvcHv.Controllers;
@@ -15,23 +16,34 @@ public class AccountController : Controller
 
     private readonly IWebHostEnvironment _env;
 
-    public AccountController(ILogger<AccountController> logger, IConfiguration config, IWebHostEnvironment env)
+    private readonly PortalOptions _options;
+
+    private bool RequireNhsEmail => _options.RequireNhsEmail;
+
+    public AccountController(ILogger<AccountController> logger, IConfiguration config, IWebHostEnvironment env, IOptions<PortalOptions> options)
     {
         _logger = logger;
         _config = config;
         _env = env;
+        _options = options.Value;
     }
 
     [HttpGet]
-    public IActionResult Login() => View(new LoginViewModel());
+    public IActionResult Login() => View(new LoginViewModel { RequireNhsEmail = RequireNhsEmail });
 
     [HttpPost]
     public IActionResult Login(LoginViewModel model)
     {
         var email = model.Email.Normalise();
-        if (!email.IsNhsEmail())
+        var requireNhsEmail = RequireNhsEmail;
+        if (email.IndexOf('@') <= 0 || (requireNhsEmail && !email.IsNhsEmail()))
         {
-            return View(new LoginViewModel { Email = model.Email, Error = "Only .nhs email addresses can use the portal." });
+            return View(new LoginViewModel
+            {
+                Email = model.Email,
+                RequireNhsEmail = requireNhsEmail,
+                Error = requireNhsEmail ? "Only .nhs email addresses can use the portal." : "Enter a valid email address."
+            });
         }
 
         var pin = email.IssuePin();
@@ -40,7 +52,7 @@ public class AccountController : Controller
             if (!_env.IsDevelopment())
             {
                 _logger.LogError("Email is not configured; cannot send sign-in PIN.");
-                return View(new LoginViewModel { Email = model.Email, Error = "Sign-in is temporarily unavailable." });
+                return View(new LoginViewModel { Email = model.Email, RequireNhsEmail = requireNhsEmail, Error = "Sign-in is temporarily unavailable." });
             }
             _logger.LogWarning("Development only: email not configured; sign-in PIN is {Pin}", pin);
         }
@@ -51,7 +63,7 @@ public class AccountController : Controller
     public IActionResult Verify(VerifyViewModel model)
     {
         var email = model.Email.Normalise();
-        if (!email.IsNhsEmail() || !email.CheckPin(model.Pin))
+        if (email.IndexOf('@') <= 0 || (RequireNhsEmail && !email.IsNhsEmail()) || !email.CheckPin(model.Pin))
         {
             return View(new VerifyViewModel { Email = email, Error = "Invalid or expired PIN." });
         }
