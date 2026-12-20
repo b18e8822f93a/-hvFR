@@ -66,6 +66,8 @@ public static class PortalAuth
 
     public static string Normalise(this string? email) => (email ?? "").Trim().ToLowerInvariant();
 
+    public static string EmailDomain(this string email) => email[(email.IndexOf('@') + 1)..];
+
     public static bool IsNhsEmail(this string email) =>
         email.IndexOf('@') > 0 && email.EndsWith(".nhs", StringComparison.Ordinal);
 

@@ -46,6 +46,7 @@ public class AccountController : Controller
             });
         }
 
+        _logger.LogInformation("PIN requested for email domain {EmailDomain}", email.EmailDomain());
         var pin = email.IssuePin();
         if (!_config.SendPin(email, pin))
         {

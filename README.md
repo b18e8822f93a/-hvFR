@@ -122,3 +122,7 @@ The secrets
 The encryption keys in App_Data\keys (like the file you have open) protect the cookie. Anyone who gets them could forge a login, so keep them private.
 The scrambling uses a separate secret. That's Portal:UserIdKey, or user-id.key in the same folder if you haven't set it. It keeps user ids consistent, and it's what stops someone working out an email from an id.
 Only the keys let someone in, so the main security concern is keeping the key files private.
+
+# logging
+
+https://app-healthvisitor-prod-htgjb6adgqese5ds.scm.ukwest-01.azurewebsites.net/DebugConsole
