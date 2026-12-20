@@ -11,6 +11,19 @@ builder.Services.AddSerilog((services, configuration) => configuration
         Path.Combine(builder.Environment.ContentRootPath, "logs", "mvc-.log"),
         rollingInterval: RollingInterval.Day));
 
+var logFolder = builder.Environment.IsDevelopment()
+    ? Path.Combine(builder.Environment.ContentRootPath, "logs")
+    : Path.Combine(Environment.GetEnvironmentVariable("HOME")!, "LogFiles");
+
+builder.Services.AddSerilog((services, configuration) => configuration
+    .ReadFrom.Configuration(builder.Configuration)
+    .ReadFrom.Services(services)
+    .Enrich.FromLogContext()
+    .WriteTo.File(
+        Path.Combine(logFolder, "mvc-.log"),
+        rollingInterval: RollingInterval.Day,
+        retainedFileCountLimit: 90));
+
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 builder.Services.AddPortalSecurity(builder.Configuration, builder.Environment);
@@ -28,6 +41,10 @@ builder.Services.AddHttpClient("OpenAi", client =>
 });
 
 var app = builder.Build();
+
+app.Logger.LogInformation(
+    "Application starting in {Environment} environment",
+    app.Environment.EnvironmentName);
 
 // Configure the HTTP request pipeline.
 app.UseSerilogRequestLogging();
