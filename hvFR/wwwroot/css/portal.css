@@ -151,6 +151,35 @@ body.portal {
     margin-bottom: 24px;
 }
 
+.portal-notice-card p {
+    margin: 0;
+}
+
+.portal-notice-card p + p {
+    margin-top: 12px;
+}
+
+.portal-warning-card {
+    background: #fff8f6;
+    border-color: #e8c8bf;
+    border-left: 4px solid #a85d4d;
+}
+
+.portal-warning-card strong {
+    display: block;
+    margin-bottom: 6px;
+    color: #7d4437;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+}
+
+.portal-warning-card p {
+    margin: 0;
+    color: var(--p-ink);
+}
+
 .portal-card-elevated { border-color: var(--p-hairline-soft); box-shadow: var(--p-shadow-3); }
 
 .portal-card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
